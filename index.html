@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimFinBio Pro — Simulador Financiero</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;600;700;900&family=Epilogue:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"><\/script>
+<style>
+:root{
+  --ink:#18181b;--ink2:#3f3f46;--ink3:#71717a;--ink4:#a1a1aa;
+  --paper:#fafaf9;--paper2:#f5f5f4;--paper3:#e7e5e4;--paper4:#d6d3d1;
+  --white:#fff;
+  --em:#059669;--em-l:#d1fae5;--em-m:#6ee7b7;
+  --ro:#e11d48;--ro-l:#ffe4e6;
+  --am:#d97706;--am-l:#fef3c7;--am-m:#fbbf24;
+  --sk:#0284c7;--sk-l:#e0f2fe;
+  --vi:#7c3aed;--vi-l:#ede9fe;
+  --sh:0 1px 3px rgba(0,0,0,.06);
+  --sh2:0 4px 16px rgba(0,0,0,.08);
+  --r:12px;--rs:8px;--rx:6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Epilogue",sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.6;min-height:100vh}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:230px;flex-shrink:0;background:var(--ink);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:200;display:flex;flex-direction:column}
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo .wm{font-family:"Fraunces",serif;font-weight:900;font-size:19px;color:#fff;letter-spacing:-.5px}
+.sb-logo .wm span{color:var(--am-m)}
+.sb-logo .tg{font-size:11px;color:var(--ink4);margin-top:4px}
+.sb-nav{flex:1;padding:12px 10px}
+.nl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--ink3);padding:0 8px;margin:14px 0 4px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs);cursor:pointer;transition:all .15s;color:var(--ink4);font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;font-family:"Epilogue",sans-serif}
+.ni:hover{background:rgba(255,255,255,.06);color:#fff}
+.ni.active{background:rgba(251,191,36,.15);color:var(--am-m)}
+.ni .ic{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-foot{padding:14px;border-top:1px solid rgba(255,255,255,.07)}
+.pb-label{font-size:11px;color:var(--ink4);margin-bottom:6px;display:flex;justify-content:space-between}
+.pb-bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.pb-fill{height:100%;background:var(--am-m);border-radius:2px;transition:width .4s}
+.main{margin-left:230px;min-height:100vh;flex:1}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(250,250,249,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--paper3);padding:0 32px;height:54px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tb-title{font-family:"Fraunces",serif;font-weight:700;font-size:16px}
+.tb-actions{display:flex;gap:8px;align-items:center}
+.sec{display:none;padding:32px;max-width:1100px}
+.sec.active{display:block;animation:fu .3s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pt{font-family:"Fraunces",serif;font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.5px;margin-bottom:8px;line-height:1.2}
+.ps{color:var(--ink3);font-size:14.5px;line-height:1.6;margin-bottom:24px;max-width:640px}
+.st{font-family:"Fraunces",serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.ss{font-size:13px;color:var(--ink3);margin-bottom:14px;line-height:1.6}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--rs);border:none;font-size:13px;font-weight:600;cursor:pointer;font-family:"Epilogue",sans-serif;transition:all .15s;white-space:nowrap}
+.btn-dk{background:var(--ink);color:#fff}
+.btn-dk:hover{background:var(--ink2);transform:translateY(-1px);box-shadow:var(--sh2)}
+.btn-am{background:var(--am-m);color:var(--ink)}
+.btn-am:hover{background:#f59e0b;transform:translateY(-1px)}
+.btn-gh{background:transparent;color:var(--ink2);border:1.5px solid var(--paper3)}
+.btn-gh:hover{border-color:var(--ink3);color:var(--ink)}
+.btn-sm{padding:6px 13px;font-size:12px}
+.card{background:var(--white);border:1px solid var(--paper3);border-radius:var(--r);box-shadow:var(--sh)}
+.ch{padding:14px 22px;border-bottom:1px solid var(--paper3);display:flex;align-items:center;justify-content:space-between;background:var(--paper2);border-radius:var(--r) var(--r) 0 0}
+.ch-t{font-family:"Fraunces",serif;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.cb{padding:22px}
+.co{border-radius:var(--rs);padding:15px 18px;margin-bottom:18px;display:flex;gap:13px}
+.co-ic{font-size:19px;flex-shrink:0;margin-top:2px}
+.co-t{font-weight:700;font-size:13px;margin-bottom:4px}
+.co-tx{font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.co-f{font-family:"JetBrains Mono",monospace;font-size:11.5px;background:rgba(0,0,0,.06);border-radius:5px;padding:8px 11px;margin-top:9px;color:var(--ink);border-left:3px solid currentColor}
+.co-bl{background:var(--sk-l);border:1px solid #bae6fd;color:var(--sk)}
+.co-gn{background:var(--em-l);border:1px solid var(--em-m);color:var(--em)}
+.co-am{background:var(--am-l);border:1px solid #fde68a;color:var(--am)}
+.co-vi{background:var(--vi-l);border:1px solid #c4b5fd;color:var(--vi)}
+.co-ro{background:var(--ro-l);border:1px solid #fecdd3;color:var(--ro)}
+.ip{border-radius:var(--rs);padding:16px 18px;margin-top:16px;display:flex;gap:13px;align-items:flex-start}
+.ip-ic{font-size:20px;flex-shrink:0}
+.ip-t{font-weight:700;font-size:13.5px;margin-bottom:5px}
+.ip-b{font-size:13px;line-height:1.75;color:var(--ink2)}
+.ip-b strong{color:var(--ink)}
+.ip-gn{background:var(--em-l);border:1px solid var(--em-m)}.ip-gn .ip-t{color:var(--em)}
+.ip-am{background:var(--am-l);border:1px solid #fde68a}.ip-am .ip-t{color:var(--am)}
+.ip-ro{background:var(--ro-l);border:1px solid #fecdd3}.ip-ro .ip-t{color:var(--ro)}
+.ip-bl{background:var(--sk-l);border:1px solid #bae6fd}.ip-bl .ip-t{color:var(--sk)}
+.ip-vi{background:var(--vi-l);border:1px solid #c4b5fd}.ip-vi .ip-t{color:var(--vi)}
+.kg{display:grid;gap:12px}
+.kg2{grid-template-columns:repeat(2,1fr)}
+.kg3{grid-template-columns:repeat(3,1fr)}
+.kg4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.kg4,.kg3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.kg4,.kg3,.kg2{grid-template-columns:1fr}}
+.kpi{background:var(--white);border:1px solid var(--paper3);border-radius:var(--rs);padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--kc,var(--ink))}
+.kl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--ink4);margin-bottom:7px}
+.kv{font-family:"Fraunces",serif;font-size:26px;font-weight:700;line-height:1;color:var(--kc,var(--ink));margin-bottom:4px}
+.ks{font-size:11.5px;color:var(--ink3)}
+.kb{display:inline-block;margin-top:7px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:100px}
+.bg{background:var(--em-l);color:var(--em)}.ba{background:var(--am-l);color:var(--am)}.br{background:var(--ro-l);color:var(--ro)}.bb{background:var(--sk-l);color:var(--sk)}.bv{background:var(--vi-l);color:var(--vi)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);margin-bottom:5px}
+.field input,.field select{width:100%;background:var(--paper);border:1.5px solid var(--paper3);border-radius:var(--rs);padding:8px 12px;font-size:13.5px;color:var(--ink);font-family:"Epilogue",sans-serif;outline:none;transition:all .15s}
+.field input[type=number]{font-family:"JetBrains Mono",monospace}
+.field input:focus{border-color:var(--am);background:var(--white);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.field .hint{font-size:11.5px;color:var(--ink4);margin-top:4px;line-height:1.6}
+.sr{display:flex;align-items:center;gap:11px;margin-top:5px}
+.sr input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--paper3);border-radius:2px;outline:none;border:none;padding:0}
+.sr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--ink);cursor:pointer;border:3px solid var(--white);box-shadow:0 0 0 1px var(--paper3)}
+.sv{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:500;min-width:58px;text-align:right}
+.dw{overflow-x:auto}
+table.dyn{width:100%;border-collapse:collapse;font-size:13px}
+table.dyn th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink4);padding:8px 11px;text-align:left;border-bottom:2px solid var(--paper3);background:var(--paper2);white-space:nowrap}
+table.dyn td{padding:6px 11px;border-bottom:1px solid var(--paper2);vertical-align:middle}
+table.dyn tbody tr:hover td{background:var(--paper2)}
+table.dyn input{background:transparent;border:1.5px solid transparent;border-radius:var(--rx);padding:4px 7px;font-size:12.5px;color:var(--ink);width:100%;font-family:"Epilogue",sans-serif;outline:none;transition:all .15s}
+table.dyn input[type=number]{font-family:"JetBrains Mono",monospace}
+table.dyn input:focus{background:var(--white);border-color:var(--am)}
+table.dyn .rm{background:none;border:none;cursor:pointer;color:var(--ink4);padding:3px 6px;border-radius:4px;font-size:14px;transition:all .15s}
+table.dyn .rm:hover{color:var(--ro);background:var(--ro-l)}
+table.dyn tfoot td{font-weight:700;color:var(--ink);border-top:2px solid var(--paper3);background:var(--paper2);padding:9px 11px;font-family:"JetBrains Mono",monospace;font-size:12px}
+table.proj{width:100%;border-collapse:collapse;font-size:12px}
+table.proj th{background:var(--ink);color:rgba(255,255,255,.7);padding:8px 11px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;white-space:nowrap}
+table.proj th:first-child{text-align:left;color:#fff;min-width:170px}
+table.proj td{padding:7px 11px;text-align:right;border-bottom:1px solid var(--paper3);font-family:"JetBrains Mono",monospace;font-size:11.5px;white-space:nowrap}
+table.proj td:first-child{text-align:left;font-family:"Epilogue",sans-serif;font-weight:500;color:var(--ink2);font-size:12.5px}
+table.proj tr:hover td{background:var(--paper2)}
+table.proj .pos{color:var(--em)}
+table.proj .neg{color:var(--ro)}
+table.proj .neu{color:var(--ink3)}
+table.proj .str td{font-weight:700;color:var(--ink);background:var(--paper2)}
+table.proj .acc td{font-weight:700;color:var(--em);background:var(--em-l)}
+table.proj .tot td{font-weight:700;background:var(--ink);color:#fff}
+table.proj .tot .pos{color:#6ee7b7}
+table.proj .tot .neg{color:#fca5a5}
+.cw{position:relative}
+.cl{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding:0 2px}
+.cli{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink3)}
+.cll{width:18px;height:2px;flex-shrink:0;border-radius:1px}
+.ci{background:var(--paper2);border:1px solid var(--paper3);border-radius:var(--rs);padding:14px 18px;margin-top:14px;font-size:12.5px;line-height:1.75;color:var(--ink2)}
+.ci strong{color:var(--ink)}
+.sbar{display:flex;gap:5px;padding:4px;background:var(--paper2);border:1px solid var(--paper3);border-radius:var(--rs);margin-bottom:18px}
+.sbt{flex:1;padding:7px 12px;border-radius:var(--rx);border:none;background:transparent;cursor:pointer;font-family:"Epilogue",sans-serif;font-weight:600;font-size:12.5px;color:var(--ink3);transition:all .2s}
+.sbt.active{background:var(--white);color:var(--ink);box-shadow:var(--sh)}
+.sbt.sp.active{color:var(--ro)}.sbt.sb.active{color:var(--sk)}.sbt.so.active{color:var(--em)}
+.acc{border:1px solid var(--paper3);border-radius:var(--rs);overflow:hidden;margin-bottom:10px}
+.ah{padding:12px 16px;background:var(--paper2);cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:13.5px;transition:background .15s;user-select:none}
+.ah:hover{background:var(--paper3)}
+.aa{transition:transform .2s;font-size:11px;color:var(--ink4)}
+.acc.open .aa{transform:rotate(180deg)}
+.ab{display:none;padding:16px;background:var(--white);border-top:1px solid var(--paper3)}
+.acc.open .ab{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:800px){.g2,.g3{grid-template-columns:1fr}}
+.div{height:1px;background:var(--paper3);margin:24px 0}
+.mono{font-family:"JetBrains Mono",monospace}
+.fb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.fr{display:flex;align-items:center;gap:10px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.ox{overflow-x:auto}
+.sp2{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:100px;background:var(--paper3);color:var(--ink3)}
+.sp2.ok{background:var(--em-l);color:var(--em)}.sp2.wn{background:var(--am-l);color:var(--am)}.sp2.er{background:var(--ro-l);color:var(--ro)}
+.spd{width:5px;height:5px;border-radius:50%;background:currentColor}
+.hg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+@media(max-width:700px){.hg{grid-template-columns:1fr}}
+.hc{background:var(--white);border:1px solid var(--paper3);border-radius:var(--r);padding:20px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)}
+.hc:hover{border-color:var(--ink3);box-shadow:var(--sh2);transform:translateY(-2px)}
+.hn{font-family:"Fraunces",serif;font-size:32px;font-weight:900;color:var(--paper3);line-height:1;margin-bottom:10px}
+.ht{font-weight:700;font-size:13.5px;margin-bottom:5px}
+.hd{font-size:12.5px;color:var(--ink3);line-height:1.6}
+.hi{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;background:var(--paper2);color:var(--ink3);border:1px solid var(--paper3)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--paper2)}
+::-webkit-scrollbar-thumb{background:var(--paper4);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="sb-logo"><div class="wm">SimFin<span>Bio</span></div><div class="tg">Análisis financiero · Emprendimiento</div></div>
+  <nav class="sb-nav">
+    <div class="nl">Inicio</div>
+    <button class="ni active" onclick="go('home')" id="nav-home"><span class="ic">🏠</span>Panel principal</button>
+    <div class="nl">Inversión</div>
+    <button class="ni" onclick="go('capex')" id="nav-capex"><span class="ic">🏭</span>CAPEX · Activos</button>
+    <div class="nl">Estructura de Costos</div>
+    <button class="ni" onclick="go('costos')" id="nav-costos"><span class="ic">🧪</span>Costos directos</button>
+    <button class="ni" onclick="go('fijos')" id="nav-fijos"><span class="ic">🏢</span>Costos fijos</button>
+    <button class="ni" onclick="go('cac')" id="nav-cac"><span class="ic">📣</span>CAC · Adquisición</button>
+    <div class="nl">Análisis</div>
+    <button class="ni" onclick="go('costeo')" id="nav-costeo"><span class="ic">⚖️</span>Costeo · Equilibrio</button>
+    <button class="ni" onclick="go('kt')" id="nav-kt"><span class="ic">💧</span>Capital de trabajo</button>
+    <div class="nl">Proyecciones</div>
+    <button class="ni" onclick="go('escenarios')" id="nav-escenarios"><span class="ic">🎭</span>Tres escenarios</button>
+    <button class="ni" onclick="go('proj')" id="nav-proj"><span class="ic">📈</span>Proyección 24 meses</button>
+    <button class="ni" onclick="go('estados')" id="nav-estados"><span class="ic">📋</span>Estados financieros</button>
+    <div class="nl">Decisión de Inversión</div>
+    <button class="ni" onclick="go('val')" id="nav-val"><span class="ic">💰</span>VPN · TIRM · Payback</button>
+    <button class="ni" onclick="go('sens')" id="nav-sens"><span class="ic">🔬</span>Sensibilidad · Tornado</button>
+    <button class="ni" onclick="go('dictamen')" id="nav-dictamen"><span class="ic">📊</span>Dictamen final</button>
+  </nav>
+  <div class="sb-foot">
+    <div class="pb-label"><span>Progreso del modelo</span><span id="pp">0%</span></div>
+    <div class="pb-bar"><div class="pb-fill" id="pf" style="width:0%"></div></div>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tbt">Panel principal</div>
+    <div class="tb-actions">
+      <span class="sp2" id="gs"><span class="spd"></span>Sin datos</span>
+      <button class="btn btn-am btn-sm" onclick="go('dictamen')">Ver dictamen →</button>
+    </div>
+  </div>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimFinBio Pro — Simulador Financiero</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;600;700;900&family=Epilogue:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"><\/script>
+<style>
+:root{
+  --ink:#18181b;--ink2:#3f3f46;--ink3:#71717a;--ink4:#a1a1aa;
+  --paper:#fafaf9;--paper2:#f5f5f4;--paper3:#e7e5e4;--paper4:#d6d3d1;
+  --white:#fff;
+  --em:#059669;--em-l:#d1fae5;--em-m:#6ee7b7;
+  --ro:#e11d48;--ro-l:#ffe4e6;
+  --am:#d97706;--am-l:#fef3c7;--am-m:#fbbf24;
+  --sk:#0284c7;--sk-l:#e0f2fe;
+  --vi:#7c3aed;--vi-l:#ede9fe;
+  --sh:0 1px 3px rgba(0,0,0,.06);
+  --sh2:0 4px 16px rgba(0,0,0,.08);
+  --r:12px;--rs:8px;--rx:6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Epilogue",sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.6;min-height:100vh}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:230px;flex-shrink:0;background:var(--ink);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:200;display:flex;flex-direction:column}
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo .wm{font-family:"Fraunces",serif;font-weight:900;font-size:19px;color:#fff;letter-spacing:-.5px}
+.sb-logo .wm span{color:var(--am-m)}
+.sb-logo .tg{font-size:11px;color:var(--ink4);margin-top:4px}
+.sb-nav{flex:1;padding:12px 10px}
+.nl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--ink3);padding:0 8px;margin:14px 0 4px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs);cursor:pointer;transition:all .15s;color:var(--ink4);font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;font-family:"Epilogue",sans-serif}
+.ni:hover{background:rgba(255,255,255,.06);color:#fff}
+.ni.active{background:rgba(251,191,36,.15);color:var(--am-m)}
+.ni .ic{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-foot{padding:14px;border-top:1px solid rgba(255,255,255,.07)}
+.pb-label{font-size:11px;color:var(--ink4);margin-bottom:6px;display:flex;justify-content:space-between}
+.pb-bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.pb-fill{height:100%;background:var(--am-m);border-radius:2px;transition:width .4s}
+.main{margin-left:230px;min-height:100vh;flex:1}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(250,250,249,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--paper3);padding:0 32px;height:54px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tb-title{font-family:"Fraunces",serif;font-weight:700;font-size:16px}
+.tb-actions{display:flex;gap:8px;align-items:center}
+.sec{display:none;padding:32px;max-width:1100px}
+.sec.active{display:block;animation:fu .3s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pt{font-family:"Fraunces",serif;font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.5px;margin-bottom:8px;line-height:1.2}
+.ps{color:var(--ink3);font-size:14.5px;line-height:1.6;margin-bottom:24px;max-width:640px}
+.st{font-family:"Fraunces",serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.ss{font-size:13px;color:var(--ink3);margin-bottom:14px;line-height:1.6}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--rs);border:none;font-size:13px;font-weight:600;cursor:pointer;font-family:"Epilogue",sans-serif;transition:all .15s;white-space:nowrap}
+.btn-dk{background:var(--ink);color:#fff}
+.btn-dk:hover{background:var(--ink2);transform:translateY(-1px);box-shadow:var(--sh2)}
+.btn-am{background:var(--am-m);color:var(--ink)}
+.btn-am:hover{background:#f59e0b;transform:translateY(-1px)}
+.btn-gh{background:transparent;color:var(--ink2);border:1.5px solid var(--paper3)}
+.btn-gh:hover{border-color:var(--ink3);color:var(--ink)}
+.btn-sm{padding:6px 13px;font-size:12px}
+.card{background:var(--white);border:1px solid var(--paper3);border-radius:var(--r);box-shadow:var(--sh)}
+.ch{padding:14px 22px;border-bottom:1px solid var(--paper3);display:flex;align-items:center;justify-content:space-between;background:var(--paper2);border-radius:var(--r) var(--r) 0 0}
+.ch-t{font-family:"Fraunces",serif;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.cb{padding:22px}
+.co{border-radius:var(--rs);padding:15px 18px;margin-bottom:18px;display:flex;gap:13px}
+.co-ic{font-size:19px;flex-shrink:0;margin-top:2px}
+.co-t{font-weight:700;font-size:13px;margin-bottom:4px}
+.co-tx{font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.co-f{font-family:"JetBrains Mono",monospace;font-size:11.5px;background:rgba(0,0,0,.06);border-radius:5px;padding:8px 11px;margin-top:9px;color:var(--ink);border-left:3px solid currentColor}
+.co-bl{background:var(--sk-l);border:1px solid #bae6fd;color:var(--sk)}
+.co-gn{background:var(--em-l);border:1px solid var(--em-m);color:var(--em)}
+.co-am{background:var(--am-l);border:1px solid #fde68a;color:var(--am)}
+.co-vi{background:var(--vi-l);border:1px solid #c4b5fd;color:var(--vi)}
+.co-ro{background:var(--ro-l);border:1px solid #fecdd3;color:var(--ro)}
+.ip{border-radius:var(--rs);padding:16px 18px;margin-top:16px;display:flex;gap:13px;align-items:flex-start}
+.ip-ic{font-size:20px;flex-shrink:0}
+.ip-t{font-weight:700;font-size:13.5px;margin-bottom:5px}
+.ip-b{font-size:13px;line-height:1.75;color:var(--ink2)}
+.ip-b strong{color:var(--ink)}
+.ip-gn{background:var(--em-l);border:1px solid var(--em-m)}.ip-gn .ip-t{color:var(--em)}
+.ip-am{background:var(--am-l);border:1px solid #fde68a}.ip-am .ip-t{color:var(--am)}
+.ip-ro{background:var(--ro-l);border:1px solid #fecdd3}.ip-ro .ip-t{color:var(--ro)}
+.ip-bl{background:var(--sk-l);border:1px solid #bae6fd}.ip-bl .ip-t{color:var(--sk)}
+.ip-vi{background:var(--vi-l);border:1px solid #c4b5fd}.ip-vi .ip-t{color:var(--vi)}
+.kg{display:grid;gap:12px}
+.kg2{grid-template-columns:repeat(2,1fr)}
+.kg3{grid-template-columns:repeat(3,1fr)}
+.kg4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.kg4,.kg3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.kg4,.kg3,.kg2{grid-template-columns:1fr}}
+.kpi{background:var(--white);border:1px solid var(--paper3);border-radius:var(--rs);padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--kc,var(--ink))}
+.kl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--ink4);margin-bottom:7px}
+.kv{font-family:"Fraunces",serif;font-size:26px;font-weight:700;line-height:1;color:var(--kc,var(--ink));margin-bottom:4px}
+.ks{font-size:11.5px;color:var(--ink3)}
+.kb{display:inline-block;margin-top:7px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:100px}
+.bg{background:var(--em-l);color:var(--em)}.ba{background:var(--am-l);color:var(--am)}.br{background:var(--ro-l);color:var(--ro)}.bb{background:var(--sk-l);color:var(--sk)}.bv{background:var(--vi-l);color:var(--vi)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);margin-bottom:5px}
+.field input,.field select{width:100%;background:var(--paper);border:1.5px solid var(--paper3);border-radius:var(--rs);padding:8px 12px;font-size:13.5px;color:var(--ink);font-family:"Epilogue",sans-serif;outline:none;transition:all .15s}
+.field input[type=number]{font-family:"JetBrains Mono",monospace}
+.field input:focus{border-color:var(--am);background:var(--white);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.field .hint{font-size:11.5px;color:var(--ink4);margin-top:4px;line-height:1.6}
+.sr{display:flex;align-items:center;gap:11px;margin-top:5px}
+.sr input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--paper3);border-radius:2px;outline:none;border:none;padding:0}
+.sr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--ink);cursor:pointer;border:3px solid var(--white);box-shadow:0 0 0 1px var(--paper3)}
+.sv{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:500;min-width:58px;text-align:right}
+.dw{overflow-x:auto}
+table.dyn{width:100%;border-collapse:collapse;font-size:13px}
+table.dyn th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink4);padding:8px 11px;text-align:left;border-bottom:2px solid var(--paper3);background:var(--paper2);white-space:nowrap}
+table.dyn td{padding:6px 11px;border-bottom:1px solid var(--paper2);vertical-align:middle}
+table.dyn tbody tr:hover td{background:var(--paper2)}
+table.dyn input{background:transparent;border:1.5px solid transparent;border-radius:var(--rx);padding:4px 7px;font-size:12.5px;color:var(--ink);width:100%;font-family:"Epilogue",sans-serif;outline:none;transition:all .15s}
+table.dyn input[type=number]{font-family:"JetBrains Mono",monospace}
+table.dyn input:focus{background:var(--white);border-color:var(--am)}
+table.dyn .rm{background:none;border:none;cursor:pointer;color:var(--ink4);padding:3px 6px;border-radius:4px;font-size:14px;transition:all .15s}
+table.dyn .rm:hover{color:var(--ro);background:var(--ro-l)}
+table.dyn tfoot td{font-weight:700;color:var(--ink);border-top:2px solid var(--paper3);background:var(--paper2);padding:9px 11px;font-family:"JetBrains Mono",monospace;font-size:12px}
+table.proj{width:100%;border-collapse:collapse;font-size:12px}
+table.proj th{background:var(--ink);color:rgba(255,255,255,.7);padding:8px 11px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;white-space:nowrap}
+table.proj th:first-child{text-align:left;color:#fff;min-width:170px}
+table.proj td{padding:7px 11px;text-align:right;border-bottom:1px solid var(--paper3);font-family:"JetBrains Mono",monospace;font-size:11.5px;white-space:nowrap}
+table.proj td:first-child{text-align:left;font-family:"Epilogue",sans-serif;font-weight:500;color:var(--ink2);font-size:12.5px}
+table.proj tr:hover td{background:var(--paper2)}
+table.proj .pos{color:var(--em)}
+table.proj .neg{color:var(--ro)}
+table.proj .neu{color:var(--ink3)}
+table.proj .str td{font-weight:700;color:var(--ink);background:var(--paper2)}
+table.proj .acc td{font-weight:700;color:var(--em);background:var(--em-l)}
+table.proj .tot td{font-weight:700;background:var(--ink);color:#fff}
+table.proj .tot .pos{color:#6ee7b7}
+table.proj .tot .neg{color:#fca5a5}
+.cw{position:relative}
+.cl{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding:0 2px}
+.cli{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink3)}
+.cll{width:18px;height:2px;flex-shrink:0;border-radius:1px}
+.ci{background:var(--paper2);border:1px solid var(--paper3);border-radius:var(--rs);padding:14px 18px;margin-top:14px;font-size:12.5px;line-height:1.75;color:var(--ink2)}
+.ci strong{color:var(--ink)}
+.sbar{display:flex;gap:5px;padding:4px;background:var(--paper2);border:1px solid var(--paper3);border-radius:var(--rs);margin-bottom:18px}
+.sbt{flex:1;padding:7px 12px;border-radius:var(--rx);border:none;background:transparent;cursor:pointer;font-family:"Epilogue",sans-serif;font-weight:600;font-size:12.5px;color:var(--ink3);transition:all .2s}
+.sbt.active{background:var(--white);color:var(--ink);box-shadow:var(--sh)}
+.sbt.sp.active{color:var(--ro)}.sbt.sb.active{color:var(--sk)}.sbt.so.active{color:var(--em)}
+.acc{border:1px solid var(--paper3);border-radius:var(--rs);overflow:hidden;margin-bottom:10px}
+.ah{padding:12px 16px;background:var(--paper2);cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:13.5px;transition:background .15s;user-select:none}
+.ah:hover{background:var(--paper3)}
+.aa{transition:transform .2s;font-size:11px;color:var(--ink4)}
+.acc.open .aa{transform:rotate(180deg)}
+.ab{display:none;padding:16px;background:var(--white);border-top:1px solid var(--paper3)}
+.acc.open .ab{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:800px){.g2,.g3{grid-template-columns:1fr}}
+.div{height:1px;background:var(--paper3);margin:24px 0}
+.mono{font-family:"JetBrains Mono",monospace}
+.fb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.fr{display:flex;align-items:center;gap:10px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.ox{overflow-x:auto}
+.sp2{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:100px;background:var(--paper3);color:var(--ink3)}
+.sp2.ok{background:var(--em-l);color:var(--em)}.sp2.wn{background:var(--am-l);color:var(--am)}.sp2.er{background:var(--ro-l);color:var(--ro)}
+.spd{width:5px;height:5px;border-radius:50%;background:currentColor}
+.hg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+@media(max-width:700px){.hg{grid-template-columns:1fr}}
+.hc{background:var(--white);border:1px solid var(--paper3);border-radius:var(--r);padding:20px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)}
+.hc:hover{border-color:var(--ink3);box-shadow:var(--sh2);transform:translateY(-2px)}
+.hn{font-family:"Fraunces",serif;font-size:32px;font-weight:900;color:var(--paper3);line-height:1;margin-bottom:10px}
+.ht{font-weight:700;font-size:13.5px;margin-bottom:5px}
+.hd{font-size:12.5px;color:var(--ink3);line-height:1.6}
+.hi{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;background:var(--paper2);color:var(--ink3);border:1px solid var(--paper3)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--paper2)}
+::-webkit-scrollbar-thumb{background:var(--paper4);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="sb-logo"><div class="wm">SimFin<span>Bio</span></div><div class="tg">Análisis financiero · Emprendimiento</div></div>
+  <nav class="sb-nav">
+    <div class="nl">Inicio</div>
+    <button class="ni active" onclick="go('home')" id="nav-home"><span class="ic">🏠</span>Panel principal</button>
+    <div class="nl">Inversión</div>
+    <button class="ni" onclick="go('capex')" id="nav-capex"><span class="ic">🏭</span>CAPEX · Activos</button>
+    <div class="nl">Estructura de Costos</div>
+    <button class="ni" onclick="go('costos')" id="nav-costos"><span class="ic">🧪</span>Costos directos</button>
+    <button class="ni" onclick="go('fijos')" id="nav-fijos"><span class="ic">🏢</span>Costos fijos</button>
+    <button class="ni" onclick="go('cac')" id="nav-cac"><span class="ic">📣</span>CAC · Adquisición</button>
+    <div class="nl">Análisis</div>
+    <button class="ni" onclick="go('costeo')" id="nav-costeo"><span class="ic">⚖️</span>Costeo · Equilibrio</button>
+    <button class="ni" onclick="go('kt')" id="nav-kt"><span class="ic">💧</span>Capital de trabajo</button>
+    <div class="nl">Proyecciones</div>
+    <button class="ni" onclick="go('escenarios')" id="nav-escenarios"><span class="ic">🎭</span>Tres escenarios</button>
+    <button class="ni" onclick="go('proj')" id="nav-proj"><span class="ic">📈</span>Proyección 24 meses</button>
+    <button class="ni" onclick="go('estados')" id="nav-estados"><span class="ic">📋</span>Estados financieros</button>
+    <div class="nl">Decisión de Inversión</div>
+    <button class="ni" onclick="go('val')" id="nav-val"><span class="ic">💰</span>VPN · TIRM · Payback</button>
+    <button class="ni" onclick="go('sens')" id="nav-sens"><span class="ic">🔬</span>Sensibilidad · Tornado</button>
+    <button class="ni" onclick="go('dictamen')" id="nav-dictamen"><span class="ic">📊</span>Dictamen final</button>
+  </nav>
+  <div class="sb-foot">
+    <div class="pb-label"><span>Progreso del modelo</span><span id="pp">0%</span></div>
+    <div class="pb-bar"><div class="pb-fill" id="pf" style="width:0%"></div></div>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tbt">Panel principal</div>
+    <div class="tb-actions">
+      <span class="sp2" id="gs"><span class="spd"></span>Sin datos</span>
+      <button class="btn btn-am btn-sm" onclick="go('dictamen')">Ver dictamen →</button>
+    </div>
+  </div>
+
+<!-- HOME -->
+<div class="sec active" id="sec-home">
+  <div class="pt">¿Tu idea de negocio es viable financieramente?</div>
+  <div class="ps">Simulador completo con 9 módulos interconectados. Cada sección incluye conceptos, fórmulas e interpretación automática. Los datos de ejemplo ya están cargados.</div>
+  <div class="co co-am"><div class="co-ic">🎓</div><div><div class="co-t">¿Cómo usar este simulador?</div><div class="co-tx">Completa las secciones en orden usando el menú izquierdo. Todos los cálculos se actualizan automáticamente. Al final obtendrás un <strong>dictamen calificado de viabilidad</strong> con próximos pasos recomendados.</div></div></div>
+  <div class="hg">
+    <div class="hc" onclick="go('capex')"><div class="hn">01</div><div class="ht">CAPEX y Depreciación</div><div class="hd">Equipos, vida útil y valor de rescate. Calcula la depreciación mensual real con escudo fiscal.</div><div class="hi"><span class="tag">Dep. por equipo</span><span class="tag">Valor rescate</span></div></div>
+    <div class="hc" onclick="go('costos')"><div class="hn">02</div><div class="ht">Costos directos</div><div class="hd">Materiales por unidad con merma real, comisiones de distribución y flete incluidos.</div><div class="hi"><span class="tag">Merma %</span><span class="tag">Comisión dist.</span><span class="tag">Flete</span></div></div>
+    <div class="hc" onclick="go('fijos')"><div class="hn">03</div><div class="ht">Costos fijos</div><div class="hd">Nómina con cargas sociales reales (34%), CIF y costos regulatorios amortizados.</div><div class="hi"><span class="tag">Cargas 34%</span><span class="tag">CIF</span><span class="tag">Regulatorio</span></div></div>
+    <div class="hc" onclick="go('cac')"><div class="hn">04</div><div class="ht">CAC y LTV</div><div class="hd">Conecta tu inversión en marketing con las ventas reales esperadas. Ratio LTV/CAC.</div><div class="hi"><span class="tag">LTV/CAC ≥ 3×</span><span class="tag">Retención</span></div></div>
+    <div class="hc" onclick="go('costeo')"><div class="hn">05</div><div class="ht">Costeo y Equilibrio</div><div class="hd">Costo unitario real (método ABC), margen de contribución y punto de equilibrio exacto.</div><div class="hi"><span class="tag">ABC</span><span class="tag">PE unidades</span></div></div>
+    <div class="hc" onclick="go('kt')"><div class="hn">06</div><div class="ht">Capital de trabajo</div><div class="hd">Ciclo de Conversión de Efectivo (CCE). ¿Cuánto efectivo necesitas para no quebrar?</div><div class="hi"><span class="tag">DSO</span><span class="tag">DIO</span><span class="tag">DPO</span></div></div>
+    <div class="hc" onclick="go('escenarios')"><div class="hn">07</div><div class="ht">Tres escenarios</div><div class="hd">Pesimista, base y optimista con parámetros propios. Gráfica comparativa de EBITDA.</div><div class="hi"><span class="tag">Pesimista</span><span class="tag">Base</span><span class="tag">Optimista</span></div></div>
+    <div class="hc" onclick="go('estados')"><div class="hn">08</div><div class="ht">Estados financieros</div><div class="hd">P&amp;L, Balance General y Flujo de Efectivo clasificado — el formato que piden los inversionistas.</div><div class="hi"><span class="tag">P&amp;L</span><span class="tag">Balance</span><span class="tag">FEF</span></div></div>
+    <div class="hc" onclick="go('sens')"><div class="hn">09</div><div class="ht">Sensibilidad y TIRM</div><div class="hd">Gráfica tornado, TIRM y simulador interactivo. Identifica tus variables críticas de riesgo.</div><div class="hi"><span class="tag">Tornado</span><span class="tag">TIRM</span><span class="tag">Escenarios</span></div></div>
+  </div>
+  <div class="div"></div>
+  <div class="fb"><div><div class="st">Datos de ejemplo precargados</div><p class="ss">Empresa de suplementos en gummies. Modifícalos libremente — todo se recalcula al instante.</p></div><button class="btn btn-dk" onclick="go('capex')">Comenzar →</button></div>
+</div>
+
+<!-- CAPEX -->
+<div class="sec" id="sec-capex">
+  <div class="pt">CAPEX — Inversión en Activos Fijos</div>
+  <div class="ps">Todo lo que compras antes de producir: maquinaria, equipo de laboratorio, tecnología, mobiliario.</div>
+  <div class="co co-bl"><div class="co-ic">📚</div><div>
+    <div class="co-t">¿Qué es el CAPEX y por qué importa?</div>
+    <div class="co-tx">CAPEX son las inversiones en activos físicos de largo plazo. Se consumen poco a poco a través de la <strong>depreciación</strong>. Registrarla bien: (1) reduce tu utilidad gravable (pagas menos ISR), (2) te indica cuánto reservar para reemplazar equipos, (3) refleja el costo real de producción. El <strong>valor de rescate</strong> es lo que esperas obtener vendiendo el activo al final de su vida útil.</div>
+    <div class="co-f" style="border-color:#0284c7">Dep. mensual = (Costo del activo − Valor de rescate) ÷ Vida útil en meses</div>
+  </div></div>
+  <div class="card">
+    <div class="ch"><div class="ch-t">🏭 Equipos y activos fijos</div><button class="btn btn-gh btn-sm" onclick="addCapexRow()">+ Agregar equipo</button></div>
+    <div class="cb"><div class="dw"><table class="dyn" id="t-capex">
+      <thead><tr><th style="min-width:170px">Equipo / Activo</th><th style="min-width:120px">Costo sin IVA ($)</th><th style="min-width:110px">Valor rescate ($)</th><th style="min-width:120px">Vida útil (meses)</th><th style="min-width:120px">Dep./mes ($)</th><th></th></tr></thead>
+      <tbody id="capex-body"></tbody>
+      <tfoot><tr><td>TOTAL</td><td id="cx-tc">$0</td><td id="cx-tr">$0</td><td>—</td><td id="cx-td">$0/mes</td><td></td></tr></tfoot>
+    </table></div></div>
+  </div>
+  <div class="kg kg3 mt20">
+    <div class="kpi" style="--kc:var(--vi)"><div class="kl">Inversión total CAPEX</div><div class="kv" id="kpi-capex">$0</div><div class="ks">Suma de todos los activos</div></div>
+    <div class="kpi" style="--kc:var(--am)"><div class="kl">Depreciación mensual</div><div class="kv" id="kpi-dep-m">$0</div><div class="ks">Costo mensual de tus activos</div></div>
+    <div class="kpi" style="--kc:var(--sk)"><div class="kl">Depreciación anual</div><div class="kv" id="kpi-dep-a">$0</div><div class="ks">Escudo fiscal anual (reduce ISR)</div></div>
+  </div>
+  <div id="capex-ip" class="ip ip-bl mt16"><div class="ip-ic">📦</div><div><div class="ip-t">Registra tus equipos arriba</div><div class="ip-b">Agrega todos los activos que necesitas comprar para arrancar tu operación.</div></div></div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('home')">← Inicio</button><button class="btn btn-dk" onclick="go('costos')">Siguiente: Costos directos →</button></div>
+</div>
+
+<!-- COSTOS DIRECTOS -->
+<div class="sec" id="sec-costos">
+  <div class="pt">Costos Directos — Lo que pones en cada unidad</div>
+  <div class="ps">Ingredientes, envases, etiquetas y todo lo que forma parte física de tu producto, más merma, comisiones y logística.</div>
+  <div class="g2">
+    <div>
+      <div class="co co-gn"><div class="co-ic">🧪</div><div>
+        <div class="co-t">Materiales directos por unidad</div>
+        <div class="co-tx">Son los insumos que van en <strong>cada unidad producida</strong>. Si produces 100, pagas 100 veces este costo. Incluye materia prima, envase, etiqueta, tapa, caja.</div>
+        <div class="co-f" style="border-color:var(--em)">Costo directo/u = Σ (cantidad × precio unitario de cada insumo)</div>
+      </div></div>
+      <div class="card"><div class="ch"><div class="ch-t">🧬 Insumos por unidad</div><button class="btn btn-gh btn-sm" onclick="addDirectRow()">+ Agregar</button></div>
+        <div class="cb"><div class="dw"><table class="dyn" id="t-direct">
+          <thead><tr><th style="min-width:150px">Insumo</th><th style="min-width:90px">Cantidad/u</th><th style="min-width:100px">Costo unit. ($)</th><th style="min-width:90px">Total ($)</th><th></th></tr></thead>
+          <tbody id="direct-body"></tbody>
+          <tfoot><tr><td colspan="3">Costo material base / unidad</td><td id="dt-tot">$0</td><td></td></tr></tfoot>
+        </table></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="co co-am"><div class="co-ic">⚠️</div><div>
+        <div class="co-t">Costos ocultos que destruyen márgenes</div>
+        <div class="co-tx">La <strong>merma</strong> en biotech/alimentos: 5–20%. La <strong>comisión de distribución</strong> a retail: 25–35%, e-commerce: 15–25%. El <strong>flete</strong> es costo directo real por unidad. Ignorarlos hace que el margen "en papel" nunca se materialice.</div>
+      </div></div>
+      <div class="card"><div class="ch"><div class="ch-t">💸 Ajustes y costos ocultos</div></div>
+        <div class="cb">
+          <div class="field"><label>Merma / desperdicio (%)</label>
+            <div class="sr"><input type="range" id="sl-merma" min="0" max="30" step=".5" value="8" oninput="sv('sv-merma',this.value+'%');M.merma=+this.value;rc()">
+            <span class="sv"><span id="sv-merma">8</span>%</span></div>
+            <div class="hint">% de materia prima perdida en producción. Biotech: 5–15%.</div></div>
+          <div class="field"><label>Comisión distribución / ventas (%)</label>
+            <div class="sr"><input type="range" id="sl-com" min="0" max="50" step="1" value="15" oninput="sv('sv-com',this.value+'%');M.comision=+this.value;rc()">
+            <span class="sv"><span id="sv-com">15</span>%</span></div>
+            <div class="hint">% del precio que pagas a distribuidores. Retail: 25–35%. E-commerce: 15–25%.</div></div>
+          <div class="field"><label>Flete / logística por unidad ($)</label>
+            <input type="number" id="costo-flete" value="5" min="0" step=".5" oninput="M.flete=+this.value;rc()">
+            <div class="hint">Costo de enviar cada unidad al cliente o punto de venta.</div></div>
+          <div class="field"><label>Costo regulatorio mensual amortizado ($)</label>
+            <input type="number" id="costo-reg" value="2000" min="0" oninput="M.costoReg=+this.value;rc()">
+            <div class="hint">COFEPRIS, BPM, licencias. Divide costo total entre meses del proyecto. Ej: $240k en 5 años = $4,000/mes.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="kg kg3 mt20">
+    <div class="kpi" style="--kc:var(--em)"><div class="kl">Costo materiales base/u</div><div class="kv" id="kpi-mat">$0</div><div class="ks">Sin merma ni ajustes</div></div>
+    <div class="kpi" style="--kc:var(--am)"><div class="kl">Costo directo real/u</div><div class="kv" id="kpi-dr">$0</div><div class="ks">Con merma incluida</div></div>
+    <div class="kpi" style="--kc:var(--ro)"><div class="kl">Costo variable total/u</div><div class="kv" id="kpi-cv">$0</div><div class="ks">Materiales + comisión + flete</div></div>
+  </div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('capex')">← CAPEX</button><button class="btn btn-dk" onclick="go('fijos')">Siguiente: Costos fijos →</button></div>
+</div>
+
+<!-- COSTOS FIJOS -->
+<div class="sec" id="sec-fijos">
+  <div class="pt">Costos Fijos — Lo que pagas siempre</div>
+  <div class="ps">Gastos que se repiten cada mes sin importar cuánto produces: nómina, renta, servicios y costos indirectos de fábrica.</div>
+  <div class="g2">
+    <div>
+      <div class="co co-vi"><div class="co-ic">👥</div><div>
+        <div class="co-t">Nómina con cargas sociales reales (México)</div>
+        <div class="co-tx">El costo real de un empleado es <strong>~1.34× el sueldo bruto</strong>: IMSS patronal (~18%), INFONAVIT (5%), SAR (2%), prima vacacional, aguinaldo y prestaciones de ley.</div>
+        <div class="co-f" style="border-color:var(--vi)">Costo real = Sueldo bruto × 1.34</div>
+      </div></div>
+      <div class="card"><div class="ch"><div class="ch-t">👤 Personal</div><button class="btn btn-gh btn-sm" onclick="addSueldoRow()">+ Agregar</button></div>
+        <div class="cb"><div class="dw"><table class="dyn" id="t-sueldos">
+          <thead><tr><th style="min-width:150px">Puesto</th><th style="min-width:110px">Sueldo bruto ($)</th><th style="min-width:110px">Costo real ($)</th><th></th></tr></thead>
+          <tbody id="sueldos-body"></tbody>
+          <tfoot><tr><td colspan="2">Total nómina + cargas sociales</td><td id="su-tot">$0</td><td></td></tr></tfoot>
+        </table></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="co co-bl"><div class="co-ic">🏢</div><div>
+        <div class="co-t">Costos Indirectos de Fábrica (CIF)</div>
+        <div class="co-tx">Gastos necesarios para operar que <strong>no van directamente en el producto</strong>: renta, luz, agua, seguros, mantenimiento, contador, publicidad base, gastos de oficina.</div>
+      </div></div>
+      <div class="card"><div class="ch"><div class="ch-t">🔌 CIF mensuales</div><button class="btn btn-gh btn-sm" onclick="addCifRow()">+ Agregar</button></div>
+        <div class="cb"><div class="dw"><table class="dyn" id="t-cif">
+          <thead><tr><th style="min-width:150px">Concepto</th><th style="min-width:120px">Monto mensual ($)</th><th></th></tr></thead>
+          <tbody id="cif-body"></tbody>
+          <tfoot><tr><td>Total CIF mensual</td><td id="cf-tot">$0</td><td></td></tr></tfoot>
+        </table></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="kg kg4 mt20">
+    <div class="kpi" style="--kc:var(--vi)"><div class="kl">Nómina total</div><div class="kv" id="kpi-nom">$0</div><div class="ks">Con cargas sociales</div></div>
+    <div class="kpi" style="--kc:var(--sk)"><div class="kl">CIF mensual</div><div class="kv" id="kpi-cif">$0</div><div class="ks">Costos indirectos</div></div>
+    <div class="kpi" style="--kc:var(--am)"><div class="kl">Depreciación mensual</div><div class="kv" id="kpi-dep-c">$0</div><div class="ks">Amortización activos</div></div>
+    <div class="kpi" style="--kc:var(--ro)"><div class="kl">Total costos fijos/mes</div><div class="kv" id="kpi-fij">$0</div><div class="ks">Nómina+CIF+Dep+Reg</div></div>
+  </div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('costos')">← Costos directos</button><button class="btn btn-dk" onclick="go('cac')">Siguiente: Adquisición de clientes →</button></div>
+</div>
+
+<!-- CAC -->
+<div class="sec" id="sec-cac">
+  <div class="pt">CAC — Costo de Adquisición de Clientes</div>
+  <div class="ps">¿Cuánto cuesta conseguir cada cliente? La relación LTV/CAC determina si tu modelo de negocio es escalable.</div>
+  <div class="co co-am"><div class="co-ic">📣</div><div>
+    <div class="co-t">El error que quiebra startups: ignorar el costo de ventas</div>
+    <div class="co-tx">El CAC conecta tu gasto en marketing con las ventas reales. Un LTV menor al CAC significa que <strong>pierdes dinero en cada cliente nuevo</strong>. La regla de oro: LTV ≥ 3× CAC. Por debajo, el modelo no es escalable aunque seas rentable en producción.</div>
+    <div class="co-f" style="border-color:var(--am)">CAC = Inversión marketing ÷ Clientes nuevos por mes<br>LTV = Margen contribución × Compras/año × (Período/12) × (Retención + base)<br>Ratio saludable: LTV ≥ 3× CAC</div>
+  </div></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ch-t">📣 Inversión en marketing y ventas</div><button class="btn btn-gh btn-sm" onclick="addCacRow()">+ Agregar canal</button></div>
+      <div class="cb"><div class="dw"><table class="dyn" id="t-cac">
+        <thead><tr><th style="min-width:150px">Canal / Actividad</th><th style="min-width:120px">Inversión mensual ($)</th><th></th></tr></thead>
+        <tbody id="cac-body"></tbody>
+        <tfoot><tr><td>Total inversión marketing / mes</td><td id="cac-tot">$0</td><td></td></tr></tfoot>
+      </table></div></div>
+    </div>
+    <div class="card"><div class="ch"><div class="ch-t">🎯 Parámetros de adquisición</div></div>
+      <div class="cb">
+        <div class="field"><label>Clientes nuevos por mes esperados</label>
+          <input type="number" id="clientes-m" value="50" min="1" oninput="M.clientesMes=+this.value;rc()">
+          <div class="hint">¿Cuántos clientes nuevos consigues cada mes con esa inversión?</div></div>
+        <div class="field"><label>Compras por cliente por año</label>
+          <input type="number" id="compras-c" value="4" min="1" oninput="M.comprasCliente=+this.value;rc()">
+          <div class="hint">¿Cuántas veces al año regresa un cliente promedio?</div></div>
+        <div class="field"><label>Tasa de retención de clientes (%)</label>
+          <div class="sr"><input type="range" id="sl-ret" min="0" max="100" step="5" value="40" oninput="sv('sv-ret',this.value+'%');M.retencion=+this.value;rc()">
+          <span class="sv"><span id="sv-ret">40</span>%</span></div>
+          <div class="hint">% de clientes que vuelven a comprar. E-commerce México: 25–40%.</div></div>
+        <div class="field"><label>Período análisis LTV (meses)</label>
+          <input type="number" id="ltv-per" value="24" min="6" oninput="M.ltvPer=+this.value;rc()">
+          <div class="hint">Tiempo durante el cual mides el valor del cliente. Generalmente 12–36 meses.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="kg kg4 mt20">
+    <div class="kpi" style="--kc:var(--am)"><div class="kl">CAC unitario</div><div class="kv" id="kpi-cac">$0</div><div class="ks">Costo por cliente nuevo</div></div>
+    <div class="kpi" style="--kc:var(--sk)"><div class="kl">LTV estimado</div><div class="kv" id="kpi-ltv">$0</div><div class="ks">Valor de vida del cliente</div></div>
+    <div class="kpi" style="--kc:var(--em)"><div class="kl">Ratio LTV/CAC</div><div class="kv" id="kpi-lc">0×</div><div class="ks">Meta: ≥ 3×</div></div>
+    <div class="kpi" style="--kc:var(--vi)"><div class="kl">Meses para recuperar CAC</div><div class="kv" id="kpi-cpb">—</div><div class="ks">Meta: &lt; 12 meses</div></div>
+  </div>
+  <div id="cac-ip" class="ip ip-bl mt16"><div class="ip-ic">📊</div><div><div class="ip-t">Agrega tus canales de marketing</div><div class="ip-b">Completa la tabla y los parámetros para ver el análisis LTV/CAC.</div></div></div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('fijos')">← Costos fijos</button><button class="btn btn-dk" onclick="go('costeo')">Siguiente: Costeo →</button></div>
+</div>
+
+<!-- COSTEO -->
+<div class="sec" id="sec-costeo">
+  <div class="pt">Costeo Unitario y Punto de Equilibrio</div>
+  <div class="ps">¿Cuánto cuesta realmente producir y vender una unidad? ¿Cuántas necesitas vender para no perder dinero?</div>
+  <div class="g2">
+    <div>
+      <div class="co co-gn"><div class="co-ic">⚖️</div><div>
+        <div class="co-t">Método ABC — Costeo por absorción total</div>
+        <div class="co-tx">El método ABC asigna <strong>todos los costos</strong> a cada unidad. El <strong>margen de contribución</strong> (precio menos costo variable) es lo que cada unidad aporta para pagar los costos fijos. Cuando el total de márgenes iguala los costos fijos, alcanzas el equilibrio.</div>
+        <div class="co-f" style="border-color:var(--em)">Costo fijo/u = Costos fijos totales ÷ Unidades vendidas<br>Costo unitario total = Costo variable/u + Costo fijo/u<br>Margen contribución = Precio − Costo variable/u<br>Punto de equilibrio = Costos fijos ÷ Margen de contribución</div>
+      </div></div>
+      <div class="card"><div class="ch"><div class="ch-t">⚙️ Parámetros de producción y precio</div></div>
+        <div class="cb">
+          <div class="field"><label>Precio de venta por unidad ($)</label>
+            <input type="number" id="precio" value="300" min="1" oninput="M.precio=+this.value;rc()">
+            <div class="hint">Precio al consumidor final o al distribuidor (sin comisión).</div></div>
+          <div class="field"><label>Unidades producidas por mes</label>
+            <input type="number" id="uprod" value="500" min="1" oninput="M.uprod=+this.value;rc()">
+            <div class="hint">Capacidad de producción mensual. Recomendado: 70–80% de capacidad instalada.</div></div>
+          <div class="field"><label>% de producción que logras vender</label>
+            <div class="sr"><input type="range" id="sl-conv" min="30" max="100" step="5" value="80" oninput="sv('sv-conv',this.value+'%');M.conv=+this.value;rc()">
+            <span class="sv"><span id="sv-conv">80</span>%</span></div>
+            <div class="hint">¿Qué porcentaje de lo que produces vendes? Negocio nuevo: 60–80%.</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><div class="ch"><div class="ch-t">📊 Desglose de costeo unitario (ABC)</div></div>
+        <div class="cb"><table style="width:100%;border-collapse:collapse;font-size:13px" id="t-costeo-detail"></table></div>
+      </div>
+      <div id="costeo-ip" class="mt16"></div>
+    </div>
+  </div>
+  <div class="kg kg4 mt20">
+    <div class="kpi" style="--kc:var(--ro)"><div class="kl">Costo unitario total</div><div class="kv" id="kpi-cu">$0</div><div class="ks">Variable + fijo proporcional</div></div>
+    <div class="kpi" style="--kc:var(--em)"><div class="kl">Margen por unidad</div><div class="kv" id="kpi-mu">$0</div><div class="ks">Precio − Costo unitario</div></div>
+    <div class="kpi" style="--kc:var(--am)"><div class="kl">Margen bruto %</div><div class="kv" id="kpi-mp">0%</div><div class="ks">Meta: &gt; 40%</div></div>
+    <div class="kpi" style="--kc:var(--vi)"><div class="kl">Punto de equilibrio</div><div class="kv" id="kpi-pe">0 u</div><div class="ks" id="kpi-pe-s">—</div></div>
+  </div>
+  <div class="card mt20"><div class="ch"><div class="ch-t">📈 Gráfica: Ingresos vs Costos → Punto de Equilibrio</div></div>
+    <div class="cb">
+      <div class="cw" style="height:260px"><canvas id="ch-pe"></canvas></div>
+      <div class="cl">
+        <div class="cli"><div class="cll" style="background:var(--em)"></div>Ingresos totales</div>
+        <div class="cli"><div class="cll" style="background:var(--ro)"></div>Costos totales</div>
+        <div class="cli"><div class="cll" style="background:var(--am);border-top:2px dashed var(--am)"></div>Costos fijos</div>
+      </div>
+      <div class="ci" id="ci-pe"></div>
+    </div>
+  </div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('cac')">← CAC</button><button class="btn btn-dk" onclick="go('kt')">Siguiente: Capital de trabajo →</button></div>
+</div>
+
+<!-- CAPITAL DE TRABAJO -->
+<div class="sec" id="sec-kt">
+  <div class="pt">Capital de Trabajo — Ciclo de Conversión de Efectivo</div>
+  <div class="ps">El error que quiebra empresas rentables: tener utilidades en papel pero quedarse sin efectivo para operar el día a día.</div>
+  <div class="co co-ro"><div class="co-ic">💧</div><div>
+    <div class="co-t">¿Por qué empresas rentables quiebran por falta de efectivo?</div>
+    <div class="co-tx">Imagina que vendes $1M/mes pero tus clientes pagan en 60 días. Tienes que pagar sueldos y materiales hoy. Necesitas $2M "flotando" para no quebrar. El CCE mide este gap. Cuanto menor, menos capital inmovilizado necesitas para crecer.</div>
+    <div class="co-f" style="border-color:var(--ro)">CCE = Días de cobro (DSO) + Días inventario (DIO) − Días pago proveedor (DPO)<br>Capital de trabajo = (CCE ÷ 30) × Costos variables mensuales</div>
+  </div></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ch-t">⏱️ Ciclo de Conversión de Efectivo</div></div>
+      <div class="cb">
+        <div class="field"><label>Días de cobro — DSO (Days Sales Outstanding)</label>
+          <div class="sr"><input type="range" id="sl-dso" min="0" max="120" step="5" value="30" oninput="sv('sv-dso',this.value+' días');M.DSO=+this.value;rc()">
+          <span class="sv"><span id="sv-dso">30 días</span></span></div>
+          <div class="hint">¿Cuántos días tarda tu cliente en pagarte? Contado: 0. Farmacia: 60–90. Supermercado: 45–60.</div></div>
+        <div class="field"><label>Días de inventario — DIO (Days Inventory Outstanding)</label>
+          <div class="sr"><input type="range" id="sl-dio" min="0" max="180" step="5" value="30" oninput="sv('sv-dio',this.value+' días');M.DIO=+this.value;rc()">
+          <span class="sv"><span id="sv-dio">30 días</span></span></div>
+          <div class="hint">¿Cuántos días vive tu producto en almacén antes de venderse? Suplementos: 30–90.</div></div>
+        <div class="field"><label>Días de pago — DPO (Days Payable Outstanding)</label>
+          <div class="sr"><input type="range" id="sl-dpo" min="0" max="120" step="5" value="30" oninput="sv('sv-dpo',this.value+' días');M.DPO=+this.value;rc()">
+          <span class="sv"><span id="sv-dpo">30 días</span></span></div>
+          <div class="hint">¿Cuántos días te dan tus proveedores para pagar? A mayor plazo, mejor para tu flujo. ¡Negocia esto!</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="kg kg2">
+        <div class="kpi" style="--kc:var(--sk)"><div class="kl">CCE en días</div><div class="kv" id="kpi-cce">0 días</div><div class="ks" id="kpi-cce-s">DSO + DIO − DPO</div></div>
+        <div class="kpi" style="--kc:var(--ro)"><div class="kl">Capital de trabajo</div><div class="kv" id="kpi-kt">$0</div><div class="ks">Efectivo inmovilizado</div></div>
+      </div>
+      <div id="kt-ip" class="mt16"></div>
+      <div class="card mt16"><div class="ch"><div class="ch-t">💰 Inversión inicial total requerida</div></div>
+        <div class="cb">
+          <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+            <tr style="border-bottom:1px solid var(--paper3)"><td style="padding:7px 0;color:var(--ink2)">CAPEX (activos fijos)</td><td class="mono" style="text-align:right;padding:7px 0" id="inv-cx">$0</td></tr>
+            <tr style="border-bottom:1px solid var(--paper3)"><td style="padding:7px 0;color:var(--ink2)">Capital de trabajo (CCE)</td><td class="mono" style="text-align:right;padding:7px 0" id="inv-kt">$0</td></tr>
+            <tr style="border-bottom:1px solid var(--paper3)"><td style="padding:7px 0;color:var(--ink2)">Reserva regulatoria (1 año)</td><td class="mono" style="text-align:right;padding:7px 0" id="inv-rg">$0</td></tr>
+            <tr style="border-bottom:2px solid var(--ink)"><td style="padding:7px 0;color:var(--ink2)">Contingencia (10%)</td><td class="mono" style="text-align:right;padding:7px 0" id="inv-ct">$0</td></tr>
+            <tr><td style="padding:11px 0;font-weight:700;font-size:15px">INVERSIÓN TOTAL NECESARIA</td><td class="mono" style="text-align:right;padding:11px 0;font-weight:700;font-size:16px;color:var(--vi)" id="inv-tot">$0</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('costeo')">← Costeo</button><button class="btn btn-dk" onclick="go('escenarios')">Siguiente: Escenarios →</button></div>
+</div>
+
+<!-- ESCENARIOS -->
+<div class="sec" id="sec-escenarios">
+  <div class="pt">Tres Escenarios — Pesimista, Base y Optimista</div>
+  <div class="ps">Un modelo de una sola línea no es creíble. Los inversionistas quieren ver qué pasa en los peores y mejores casos.</div>
+  <div class="co co-bl"><div class="co-ic">🎭</div><div>
+    <div class="co-t">¿Por qué necesitas tres escenarios?</div>
+    <div class="co-tx">El futuro es incierto. Un buen modelo muestra que <strong>entiendes los riesgos</strong> y que el proyecto es viable incluso en condiciones adversas. El pesimista es el más importante: si es viable, el proyecto tiene colchón real. El optimista muestra el potencial alcista ante el que los inversionistas ponen más dinero.</div>
+  </div></div>
+  <div class="sbar">
+    <button class="sbt sp active" onclick="setSc('p')">😟 Pesimista</button>
+    <button class="sbt sb" onclick="setSc('b')">😐 Base</button>
+    <button class="sbt so" onclick="setSc('o')">🚀 Optimista</button>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ch-t" id="sc-title">😟 Escenario Pesimista</div></div>
+      <div class="cb">
+        <div class="field"><label>Ventas mes 1 (unidades)</label>
+          <input type="number" id="sc-m1" value="20" min="1" oninput="M.sc[M.scen].m1=+this.value;rc()">
+          <div class="hint">Cuántas unidades esperas vender el primer mes en este escenario.</div></div>
+        <div class="field"><label>Crecimiento mensual de ventas (%)</label>
+          <div class="sr"><input type="range" id="sl-scr" min="0" max="40" step=".5" value="3" oninput="sv('sv-scr',this.value+'%');M.sc[M.scen].crec=+this.value;rc()">
+          <span class="sv"><span id="sv-scr">3%</span></span></div>
+          <div class="hint">Tasa de crecimiento mensual en este escenario.</div></div>
+        <div class="field"><label>Ajuste de precio vs. base (%)</label>
+          <div class="sr"><input type="range" id="sl-sap" min="-30" max="30" step="1" value="-10" oninput="sv('sv-sap',(+this.value>=0?'+':'')+this.value+'%');M.sc[M.scen].ap=+this.value;rc()">
+          <span class="sv"><span id="sv-sap">-10%</span></span></div>
+          <div class="hint">Descuento o premium vs. precio base para este escenario.</div></div>
+        <div class="field"><label>Ajuste de costos variables (%)</label>
+          <div class="sr"><input type="range" id="sl-sac" min="-20" max="40" step="1" value="15" oninput="sv('sv-sac',(+this.value>=0?'+':'')+this.value+'%');M.sc[M.scen].ac=+this.value;rc()">
+          <span class="sv"><span id="sv-sac">+15%</span></span></div>
+          <div class="hint">En pesimista los costos suelen ser mayores al plan original.</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="kg kg2">
+        <div class="kpi" style="--kc:var(--ro)"><div class="kl">Pesimista — Ventas A1</div><div class="kv" id="sc-pv" style="font-size:20px;color:var(--ro)">$0</div><div class="ks" id="sc-pu"></div></div>
+        <div class="kpi" style="--kc:var(--sk)"><div class="kl">Base — Ventas A1</div><div class="kv" id="sc-bv" style="font-size:20px;color:var(--sk)">$0</div><div class="ks" id="sc-bu"></div></div>
+        <div class="kpi" style="--kc:var(--em)"><div class="kl">Optimista — Ventas A1</div><div class="kv" id="sc-ov" style="font-size:20px;color:var(--em)">$0</div><div class="ks" id="sc-ou"></div></div>
+        <div class="kpi" style="--kc:var(--am)"><div class="kl">EBITDA base A1</div><div class="kv" id="sc-eb" style="font-size:20px;color:var(--am)">$0</div><div class="ks">Escenario base</div></div>
+      </div>
+      <div class="card mt16"><div class="ch"><div class="ch-t">📊 Comparación ventas y EBITDA año 1</div></div>
+        <div class="cb">
+          <div class="cw" style="height:200px"><canvas id="ch-sc"></canvas></div>
+          <div class="ci" id="ci-sc"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('kt')">← Capital de trabajo</button><button class="btn btn-dk" onclick="go('proj')">Siguiente: Proyección →</button></div>
+</div>
+
+<!-- PROYECCIÓN -->
+<div class="sec" id="sec-proj">
+  <div class="pt">Proyección Financiera — 24 meses</div>
+  <div class="ps">Modelo mes a mes del escenario base: ingresos, costos, EBITDA y utilidad neta. Aquí verás cuándo el negocio empieza a ser rentable.</div>
+  <div class="co co-bl"><div class="co-ic">📈</div><div>
+    <div class="co-t">EBITDA vs Utilidad neta — ¿en qué se diferencian?</div>
+    <div class="co-tx"><strong>EBITDA</strong> = rentabilidad operativa pura antes de efectos contables y fiscales. Los inversionistas lo usan porque es comparable entre empresas y no se puede "manipular" con contabilidad. <strong>Utilidad neta</strong> = lo que queda después de pagar ISR (30%) y PTU (10%) — es lo que entra al bolsillo del dueño.</div>
+    <div class="co-f" style="border-color:var(--sk)">EBITDA = Ingresos − Costos variables − Costos fijos operativos (sin depreciación)<br>EBIT = EBITDA − Depreciación<br>Utilidad neta = EBIT − ISR (30%) − PTU (10%)</div>
+  </div></div>
+  <div class="kg kg4 mb20">
+    <div class="kpi" style="--kc:var(--em)"><div class="kl">Ventas año 1</div><div class="kv" id="kpi-v1">$0</div><div class="ks" id="kpi-v1u"></div></div>
+    <div class="kpi" style="--kc:var(--sk)"><div class="kl">Ventas año 2</div><div class="kv" id="kpi-v2">$0</div><div class="ks" id="kpi-v2u"></div></div>
+    <div class="kpi" style="--kc:var(--am)"><div class="kl">EBITDA año 1</div><div class="kv" id="kpi-eb1">$0</div><div class="ks" id="kpi-eb1s"></div></div>
+    <div class="kpi" style="--kc:var(--vi)"><div class="kl">Utilidad neta año 1</div><div class="kv" id="kpi-un1">$0</div><div class="ks"></div></div>
+  </div>
+  <div class="card mb20"><div class="ch"><div class="ch-t">📊 Ingresos vs Costos vs EBITDA — 24 meses</div></div>
+    <div class="cb">
+      <div class="cw" style="height:280px"><canvas id="ch-proj"></canvas></div>
+      <div class="cl">
+        <div class="cli"><div class="cll" style="background:var(--em)"></div>Ingresos</div>
+        <div class="cli"><div class="cll" style="background:var(--ro)"></div>Costos totales</div>
+        <div class="cli"><div class="cll" style="background:var(--am)"></div>EBITDA</div>
+        <div class="cli"><div class="cll" style="background:var(--sk)"></div>Utilidad neta</div>
+      </div>
+      <div class="ci" id="ci-proj"></div>
+    </div>
+  </div>
+  <div class="card mb20"><div class="ch"><div class="ch-t">📋 Detalle mes a mes — Año 1</div></div><div class="cb ox"><table class="proj" id="t-a1"></table></div></div>
+  <div class="card"><div class="ch"><div class="ch-t">📋 Detalle mes a mes — Año 2</div></div><div class="cb ox"><table class="proj" id="t-a2"></table></div></div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('escenarios')">← Escenarios</button><button class="btn btn-dk" onclick="go('estados')">Siguiente: Estados financieros →</button></div>
+</div>
+
+<!-- ESTADOS -->
+<div class="sec" id="sec-estados">
+  <div class="pt">Estados Financieros Pro-forma</div>
+  <div class="ps">El formato que piden bancos, inversionistas y socios. Tres documentos que dan la radiografía completa de tu empresa.</div>
+  <div class="co co-vi"><div class="co-ic">📋</div><div>
+    <div class="co-t">Los tres estados que todo empresario debe conocer</div>
+    <div class="co-tx"><strong>Estado de Resultados (P&amp;L):</strong> muestra si ganas o pierdes. <strong>Balance General:</strong> muestra qué tienes, qué debes y cuánto vale tu empresa en un momento dado. <strong>Flujo de Efectivo:</strong> muestra de dónde viene y a dónde va el dinero real. Un negocio puede ser rentable en papel y quebrar por falta de efectivo — por eso el flujo es el más importante para tomar decisiones operativas.</div>
+  </div></div>
+  <div class="g2">
+    <div><div class="st mb16">Estado de Resultados (P&amp;L)</div><div class="card ox"><div class="cb"><table class="proj" id="t-pyl"></table></div></div></div>
+    <div><div class="st mb16">Balance General simplificado</div><div class="card ox"><div class="cb"><table class="proj" id="t-bal"></table></div></div></div>
+  </div>
+  <div class="mt20"><div class="st mb16">Flujo de Efectivo Clasificado (Operativo · Inversión · Financiamiento)</div><div class="card ox"><div class="cb"><table class="proj" id="t-fef"></table></div></div></div>
+  <div id="est-ip" class="mt20"></div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('proj')">← Proyección</button><button class="btn btn-dk" onclick="go('val')">Siguiente: Valuación →</button></div>
+</div>
+
+<!-- VALUACIÓN -->
+<div class="sec" id="sec-val">
+  <div class="pt">Valuación — VPN, TIRM y Payback</div>
+  <div class="ps">¿Vale la pena el riesgo? Estos indicadores dicen si el proyecto crea valor y en cuánto tiempo recuperas la inversión.</div>
+  <div class="g2">
+    <div>
+      <div class="acc open"><div class="ah" onclick="this.parentElement.classList.toggle('open')">💰 VPN — Valor Presente Neto <span class="aa">▼</span></div>
+        <div class="ab"><p style="font-size:13px;color:var(--ink2);line-height:1.7">Trae todos los flujos futuros a valor de hoy usando tu WACC. <strong style="color:var(--em)">VPN &gt; 0 = el proyecto crea valor.</strong> VPN &lt; 0 = destruye riqueza con los supuestos actuales.</p>
+        <div class="co-f" style="border-color:var(--em);margin-top:9px;border-radius:5px;padding:9px 11px;background:var(--em-l);font-size:11.5px">VPN = −Inversión + Σ [FCF_n ÷ (1+WACC)^n] + Valor Terminal</div></div>
+      </div>
+      <div class="acc"><div class="ah" onclick="this.parentElement.classList.toggle('open')">📊 TIRM — Tasa Interna de Retorno Modificada <span class="aa">▼</span></div>
+        <div class="ab"><p style="font-size:13px;color:var(--ink2);line-height:1.7">Corrige el problema de la TIR clásica: asume que los flujos positivos se reinvierten a una tasa <em>realista</em> (no a la TIR misma). <strong style="color:var(--em)">TIRM &gt; WACC = proyecto atractivo.</strong> Más confiable para proyectos de startup con flujos irregulares.</p></div>
+      </div>
+      <div class="acc"><div class="ah" onclick="this.parentElement.classList.toggle('open')">⏱️ Payback simple y descontado <span class="aa">▼</span></div>
+        <div class="ab"><p style="font-size:13px;color:var(--ink2);line-height:1.7">El <strong>payback simple</strong> mide en cuántos meses el flujo acumulado cruza cero. El <strong>payback descontado</strong> lo hace con flujos traídos a valor presente — más conservador y más creíble para inversionistas. Un payback &lt; 36 meses es generalmente atractivo para ángeles.</p></div>
+      </div>
+      <div class="card mt16"><div class="ch"><div class="ch-t">🎯 Parámetros de valuación</div></div>
+        <div class="cb">
+          <div class="field"><label>WACC — Costo de capital (%)</label>
+            <input type="number" id="wacc" value="15" min="1" oninput="M.wacc=+this.value;rc()">
+            <div class="hint">Rendimiento mínimo que exiges. Startup biotech México: 15–30%.</div></div>
+          <div class="field"><label>Tasa de reinversión para TIRM (%)</label>
+            <input type="number" id="rr" value="12" min="1" oninput="M.rr=+this.value;rc()">
+            <div class="hint">¿A qué tasa reinviertes tus ganancias? Usa CETES o instrumento conservador.</div></div>
+          <div class="field"><label>Tasa de crecimiento terminal (%)</label>
+            <input type="number" id="grate" value="3" min="0" oninput="M.gRate=+this.value;rc()">
+            <div class="hint">Crecimiento a perpetuidad después del año 5. Típico: 2–5%.</div></div>
+          <div class="field"><label>% Financiamiento con deuda</label>
+            <div class="sr"><input type="range" id="sl-deu" min="0" max="80" step="5" value="30" oninput="sv('sv-deu',this.value+'%');M.pctD=+this.value;rc()">
+            <span class="sv"><span id="sv-deu">30</span>%</span></div>
+            <div class="hint">El resto es capital propio (equity) aportado por los socios.</div></div>
+          <div class="field"><label>Tasa de interés de deuda (%)</label>
+            <input type="number" id="tdeuda" value="18" min="0" oninput="M.tD=+this.value;rc()">
+            <div class="hint">Tasa anual del crédito bancario. México PyME: 12–25%.</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="kg kg2 mb16">
+        <div class="kpi" style="--kc:var(--em)"><div class="kl">VPN del proyecto</div><div class="kv" id="kpi-vpn" style="font-size:21px">$0</div><div class="ks" id="kpi-vpns"></div><div id="kpi-vpnb"></div></div>
+        <div class="kpi" style="--kc:var(--sk)"><div class="kl">TIRM</div><div class="kv" id="kpi-tirm" style="font-size:21px;color:var(--sk)">—</div><div class="ks" id="kpi-tirms"></div></div>
+        <div class="kpi" style="--kc:var(--vi)"><div class="kl">Payback simple</div><div class="kv" id="kpi-pb" style="font-size:21px;color:var(--vi)">—</div><div class="ks">Recuperación básica</div></div>
+        <div class="kpi" style="--kc:var(--am)"><div class="kl">Payback descontado</div><div class="kv" id="kpi-pbd" style="font-size:21px;color:var(--am)">—</div><div class="ks">Con valor del dinero en tiempo</div></div>
+        <div class="kpi" style="--kc:var(--vi)"><div class="kl">Índice de rentabilidad</div><div class="kv" id="kpi-ir" style="font-size:21px;color:var(--vi)">—</div><div class="ks">VPN ÷ Inversión (≥1 = bueno)</div></div>
+        <div class="kpi" style="--kc:var(--sk)"><div class="kl">ROE del accionista</div><div class="kv" id="kpi-roe" style="font-size:21px;color:var(--sk)">—</div><div class="ks">Retorno sobre capital propio</div></div>
+      </div>
+      <div id="val-ip"></div>
+    </div>
+  </div>
+  <div class="card mt20"><div class="ch"><div class="ch-t">📈 Flujo de caja acumulado — Zona de pérdida y recuperación (5 años)</div></div>
+    <div class="cb">
+      <div class="cw" style="height:260px"><canvas id="ch-val"></canvas></div>
+      <div class="ci" id="ci-val"></div>
+    </div>
+  </div>
+  <div class="card mt20 ox"><div class="ch"><div class="ch-t">🗓️ Flujos descontados a 5 años — Detalle VPN</div></div><div class="cb"><table class="proj" id="t-val"></table></div></div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('estados')">← Estados financieros</button><button class="btn btn-dk" onclick="go('sens')">Siguiente: Sensibilidad →</button></div>
+</div>
+
+<!-- SENSIBILIDAD -->
+<div class="sec" id="sec-sens">
+  <div class="pt">Análisis de Sensibilidad y Variables Críticas</div>
+  <div class="ps">¿Cuánto puede cambiar el precio o los costos antes de que el proyecto deje de ser viable? Identifica tus variables de riesgo.</div>
+  <div class="co co-am"><div class="co-ic">🔬</div><div>
+    <div class="co-t">¿Qué es el análisis de sensibilidad y por qué lo piden los inversionistas?</div>
+    <div class="co-tx">Te dice qué variables impactan más tu resultado. Si un cambio del 5% en precio destruye el VPN pero un 20% en costos no lo afecta significativamente, <strong>el precio es tu variable crítica</strong>. La <strong>gráfica tornado</strong> muestra de mayor a menor impacto — las barras más largas son las variables que más debes proteger.</div>
+  </div></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ch-t">🎛️ Simulador de escenarios ajustados</div></div>
+      <div class="cb">
+        <div class="field"><label>Variación de precio de venta (%)</label>
+          <div class="sr"><input type="range" id="sl-vp" min="-40" max="40" step="5" value="0" oninput="sv('sv-vp',(+this.value>=0?'+':'')+this.value+'%');M.vp=+this.value;rc()">
+          <span class="sv"><span id="sv-vp">0%</span></span></div></div>
+        <div class="field"><label>Variación de costos variables (%)</label>
+          <div class="sr"><input type="range" id="sl-vc" min="-30" max="60" step="5" value="0" oninput="sv('sv-vc',(+this.value>=0?'+':'')+this.value+'%');M.vc=+this.value;rc()">
+          <span class="sv"><span id="sv-vc">0%</span></span></div></div>
+        <div class="field"><label>Variación de costos fijos (%)</label>
+          <div class="sr"><input type="range" id="sl-vf" min="-20" max="60" step="5" value="0" oninput="sv('sv-vf',(+this.value>=0?'+':'')+this.value+'%');M.vf=+this.value;rc()">
+          <span class="sv"><span id="sv-vf">0%</span></span></div></div>
+        <div class="field"><label>Variación de unidades vendidas (%)</label>
+          <div class="sr"><input type="range" id="sl-vu" min="-50" max="100" step="5" value="0" oninput="sv('sv-vu',(+this.value>=0?'+':'')+this.value+'%');M.vu=+this.value;rc()">
+          <span class="sv"><span id="sv-vu">0%</span></span></div></div>
+        <div id="sens-ip" class="mt16"></div>
+      </div>
+    </div>
+    <div>
+      <div class="kg kg2 mb16">
+        <div class="kpi" style="--kc:var(--em)"><div class="kl">VPN ajustado</div><div class="kv" id="kpi-sv" style="font-size:20px">$0</div><div id="kpi-svb"></div></div>
+        <div class="kpi" style="--kc:var(--sk)"><div class="kl">EBITDA ajustado A1</div><div class="kv" id="kpi-se" style="font-size:20px;color:var(--sk)">$0</div></div>
+        <div class="kpi" style="--kc:var(--am)"><div class="kl">PE ajustado</div><div class="kv" id="kpi-spe" style="font-size:20px;color:var(--am)">0 u</div></div>
+        <div class="kpi" style="--kc:var(--vi)"><div class="kl">Margen ajustado</div><div class="kv" id="kpi-sm" style="font-size:20px;color:var(--vi)">0%</div></div>
+      </div>
+      <div class="card"><div class="ch"><div class="ch-t">🌪️ Gráfica Tornado — Variables críticas (±20%)</div></div>
+        <div class="cb">
+          <div class="cw" style="height:220px"><canvas id="ch-tor"></canvas></div>
+          <div class="ci" id="ci-tor"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fb mt32"><button class="btn btn-gh" onclick="go('val')">← Valuación</button><button class="btn btn-am" onclick="go('dictamen')">Ver dictamen final →</button></div>
+</div>
+
+<!-- DICTAMEN -->
+<div class="sec" id="sec-dictamen">
+  <div class="pt">Dictamen Final de Viabilidad</div>
+  <div class="ps">Evaluación completa usando los mismos criterios que un inversionista ángel o fondo de capital semilla. Se actualiza automáticamente con tus datos.</div>
+  <div id="dictamen-body"></div>
+</div>
+
+</div></div>
+
+<script>
+const M = {
+  capex:[
+    {n:'Liofilizadora',c:250000,r:25000,l:120},
+    {n:'Parrillas / tostadores',c:17000,r:0,l:120},
+    {n:'Congelador industrial',c:30000,r:5000,l:36},
+    {n:'Computadoras',c:20000,r:2000,l:120},
+    {n:'Molino / mezcladora',c:40000,r:4000,l:120},
+    {n:'Muebles y oficina',c:15000,r:0,l:120},
+    {n:'Sitio web y marca',c:25000,r:0,l:48},
+  ],
+  direct:[
+    {n:'Materia prima principal',q:1,u:120},
+    {n:'Gelificante / grenetina',q:1,u:3.71},
+    {n:'Colorante natural',q:1,u:1.02},
+    {n:'Mezcla vitamínica',q:1,u:0.76},
+    {n:'Frasco / envase',q:1,u:8},
+    {n:'Etiqueta impresa',q:1,u:2},
+    {n:'Sello de seguridad',q:1,u:0.5},
+  ],
+  sueldos:[
+    {n:'Coordinador de producción',s:10000},
+    {n:'Coordinador analítico',s:8000},
+    {n:'Técnico de laboratorio',s:6667},
+  ],
+  cif:[
+    {n:'Renta instalaciones',c:20000},
+    {n:'Servicios básicos',c:2000},
+    {n:'Publicidad base',c:1500},
+    {n:'Seguros',c:5000},
+    {n:'Trámites regulatorios',c:200},
+    {n:'Contador externo',c:1000},
+    {n:'Mantenimiento equipos',c:2000},
+  ],
+  cac:[
+    {n:'Publicidad digital (Meta/Google)',c:3000},
+    {n:'Influencers / muestras',c:1000},
+    {n:'Ferias y eventos',c:500},
+  ],
+  merma:8,comision:15,flete:5,costoReg:2000,
+  precio:300,uprod:500,conv:80,
+  clientesMes:50,comprasCliente:4,retencion:40,ltvPer:24,
+  DSO:30,DIO:30,DPO:30,
+  scen:'p',
+  sc:{
+    p:{m1:20,crec:3,ap:-10,ac:15},
+    b:{m1:50,crec:8,ap:0,ac:0},
+    o:{m1:100,crec:15,ap:5,ac:-5},
+  },
+  wacc:15,rr:12,gRate:3,pctD:30,tD:18,
+  vp:0,vc:0,vf:0,vu:0,
+};
+
+const $$=(n,d=0)=>{
+  if(n===null||n===undefined||isNaN(n))return"—";
+  const a=Math.abs(n);
+  const f=a>=1e6?(n/1e6).toFixed(1)+"M":a>=1e3?(n/1e3).toFixed(1)+"K":n.toFixed(d);
+  return(n<0?"-$":"$")+(n<0?f.replace("-",""):f);
+};
+const $f=n=>{if(isNaN(n)||n===null)return"—";return(n<0?"-$":"$")+Math.abs(n).toLocaleString("es-MX",{minimumFractionDigits:0,maximumFractionDigits:0});};
+const pct=(n,d=1)=>isNaN(n)?"—":(n*100).toFixed(d)+"%";
+const num=n=>Math.round(n).toLocaleString("es-MX");
+
+const TITLES={home:"Panel principal",capex:"CAPEX · Activos",costos:"Costos directos",fijos:"Costos fijos",cac:"CAC · Adquisición",costeo:"Costeo · Equilibrio",kt:"Capital de trabajo",escenarios:"Tres escenarios",proj:"Proyección 24 meses",estados:"Estados financieros",val:"VPN · TIRM · Payback",sens:"Sensibilidad · Tornado",dictamen:"Dictamen final"};
+
+function go(id){
+  document.querySelectorAll(".sec").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".ni").forEach(n=>n.classList.remove("active"));
+  document.getElementById("sec-"+id).classList.add("active");
+  const nb=document.getElementById("nav-"+id);if(nb)nb.classList.add("active");
+  document.getElementById("tbt").textContent=TITLES[id]||id;
+  window.scrollTo({top:0,behavior:"smooth"});
+  rc();
+}
+function sv(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function set(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function setc(id,c){const el=document.getElementById(id);if(el)el.style.color=c;}
+function shtml(id,h){const el=document.getElementById(id);if(el)el.innerHTML=h;}
+
+function renderCapex(){
+  const tb=document.getElementById("capex-body");if(!tb)return;
+  tb.innerHTML="";let tc=0,tr2=0,td=0;
+  M.capex.forEach((r,i)=>{
+    const d=r.l>0?((r.c||0)-(r.r||0))/r.l:0;tc+=r.c||0;tr2+=r.r||0;td+=d;
+    const row=document.createElement("tr");
+    row.innerHTML=`<td><input value="${r.n}" oninput="M.capex[${i}].n=this.value"></td>
+      <td><input type="number" value="${r.c}" oninput="M.capex[${i}].c=+this.value;renderCapex();rc()"></td>
+      <td><input type="number" value="${r.r}" oninput="M.capex[${i}].r=+this.value;renderCapex();rc()"></td>
+      <td><input type="number" value="${r.l}" oninput="M.capex[${i}].l=+this.value;renderCapex();rc()"></td>
+      <td class="mono" style="color:var(--am)">${$f(d)}/mes</td>
+      <td><button class="rm" onclick="M.capex.splice(${i},1);renderCapex();rc()">✕</button></td>`;
+    tb.appendChild(row);
+  });
+  set("cx-tc",$f(tc));set("cx-tr",$f(tr2));set("cx-td",$f(td)+"/mes");
+  set("kpi-capex",$$(tc));set("kpi-dep-m",$$(td));set("kpi-dep-a",$$(td*12));set("kpi-dep-c",$$(td));
+  const pA=tc>0?td*12/tc:0;
+  const ip=document.getElementById("capex-ip");
+  if(ip){
+    if(tc===0){ip.className="ip ip-am";ip.innerHTML='<div class="ip-ic">⚠️</div><div><div class="ip-t">Sin CAPEX registrado</div><div class="ip-b">Agrega los equipos e inversiones necesarios para arrancar tu operación.</div></div>';}
+    else if(pA>0.4){ip.className="ip ip-am";ip.innerHTML=`<div class="ip-ic">⚠️</div><div><div class="ip-t">Depreciación alta — activos de vida corta</div><div class="ip-b">Tu depreciación anual es <strong>${pct(pA)}</strong> del CAPEX total. Verifica que la vida útil asignada sea correcta. Una depreciación alta presiona el costo unitario.</div></div>`;}
+    else{ip.className="ip ip-bl";ip.innerHTML=`<div class="ip-ic">📦</div><div><div class="ip-t">CAPEX registrado correctamente</div><div class="ip-b">Inversión total <strong>${$f(tc)}</strong> con depreciación mensual de <strong>${$f(td)}</strong> (${pct(pA)} anual). Esta depreciación reduce tu base gravable de ISR — es un escudo fiscal.</div></div>`;}
+  }
+}
+function addCapexRow(){M.capex.push({n:"",c:0,r:0,l:120});renderCapex();}
+
+function renderDirect(){
+  const tb=document.getElementById("direct-body");if(!tb)return;
+  tb.innerHTML="";let tot=0;
+  M.direct.forEach((r,i)=>{
+    const sub=(r.q||0)*(r.u||0);tot+=sub;
+    const row=document.createElement("tr");
+    row.innerHTML=`<td><input value="${r.n}" oninput="M.direct[${i}].n=this.value"></td>
+      <td><input type="number" value="${r.q}" step="0.001" oninput="M.direct[${i}].q=+this.value;renderDirect();rc()"></td>
+      <td><input type="number" value="${r.u}" step="0.001" oninput="M.direct[${i}].u=+this.value;renderDirect();rc()"></td>
+      <td class="mono" style="color:var(--em)">${$f(sub)}</td>
+      <td><button class="rm" onclick="M.direct.splice(${i},1);renderDirect();rc()">✕</button></td>`;
+    tb.appendChild(row);
+  });
+  set("dt-tot",$f(tot));
+}
+function addDirectRow(){M.direct.push({n:"",q:1,u:0});renderDirect();}
+
+function renderSueldos(){
+  const tb=document.getElementById("sueldos-body");if(!tb)return;
+  tb.innerHTML="";let tot=0;
+  M.sueldos.forEach((r,i)=>{
+    const real=(r.s||0)*1.34;tot+=real;
+    const row=document.createElement("tr");
+    row.innerHTML=`<td><input value="${r.n}" oninput="M.sueldos[${i}].n=this.value"></td>
+      <td><input type="number" value="${r.s}" oninput="M.sueldos[${i}].s=+this.value;renderSueldos();rc()"></td>
+      <td class="mono" style="color:var(--vi)">${$f(real)}</td>
+      <td><button class="rm" onclick="M.sueldos.splice(${i},1);renderSueldos();rc()">✕</button></td>`;
+    tb.appendChild(row);
+  });
+  set("su-tot",$f(tot));
+}
+function addSueldoRow(){M.sueldos.push({n:"",s:0});renderSueldos();}
+
+function renderCIF(){
+  const tb=document.getElementById("cif-body");if(!tb)return;
+  tb.innerHTML="";let tot=0;
+  M.cif.forEach((r,i)=>{
+    tot+=r.c||0;
+    const row=document.createElement("tr");
+    row.innerHTML=`<td><input value="${r.n}" oninput="M.cif[${i}].n=this.value"></td>
+      <td><input type="number" value="${r.c}" oninput="M.cif[${i}].c=+this.value;renderCIF();rc()"></td>
+      <td><button class="rm" onclick="M.cif.splice(${i},1);renderCIF();rc()">✕</button></td>`;
+    tb.appendChild(row);
+  });
+  set("cf-tot",$f(tot));
+}
+function addCifRow(){M.cif.push({n:"",c:0});renderCIF();}
+
+function renderCAC(){
+  const tb=document.getElementById("cac-body");if(!tb)return;
+  tb.innerHTML="";let tot=0;
+  M.cac.forEach((r,i)=>{
+    tot+=r.c||0;
+    const row=document.createElement("tr");
+    row.innerHTML=`<td><input value="${r.n}" oninput="M.cac[${i}].n=this.value"></td>
+      <td><input type="number" value="${r.c}" oninput="M.cac[${i}].c=+this.value;renderCAC();rc()"></td>
+      <td><button class="rm" onclick="M.cac.splice(${i},1);renderCAC();rc()">✕</button></td>`;
+    tb.appendChild(row);
+  });
+  set("cac-tot",$f(tot));
+}
+function addCacRow(){M.cac.push({n:"",c:0});renderCAC();}
+
+function setSc(s){
+  M.scen=s;
+  document.querySelectorAll(".sbt").forEach(b=>b.classList.remove("active"));
+  document.querySelector(".sbt.s"+s).classList.add("active");
+  const sc=M.sc[s];
+  document.getElementById("sc-m1").value=sc.m1;
+  document.getElementById("sl-scr").value=sc.crec;sv("sv-scr",sc.crec+"%");
+  document.getElementById("sl-sap").value=sc.ap;sv("sv-sap",(sc.ap>=0?"+":"")+sc.ap+"%");
+  document.getElementById("sl-sac").value=sc.ac;sv("sv-sac",(sc.ac>=0?"+":"")+sc.ac+"%");
+  const titles={p:"😟 Escenario Pesimista",b:"😐 Escenario Base",o:"🚀 Escenario Optimista"};
+  set("sc-title",titles[s]);rc();
+}
+
+function getT(){
+  const capexTot=M.capex.reduce((s,r)=>s+(r.c||0),0);
+  const dep=M.capex.reduce((s,r)=>s+(r.l>0?((r.c||0)-(r.r||0))/r.l:0),0);
+  const matBase=M.direct.reduce((s,r)=>s+(r.q||0)*(r.u||0),0);
+  const matMerma=matBase*(1+M.merma/100);
+  const comAmt=M.precio*(M.comision/100);
+  const cvUnit=matMerma+comAmt+(M.flete||0);
+  const nom=M.sueldos.reduce((s,r)=>s+(r.s||0),0)*1.34;
+  const cif=M.cif.reduce((s,r)=>s+(r.c||0),0);
+  const reg=M.costoReg||0;
+  const fixOp=nom+cif+reg;
+  const fixTot=fixOp+dep;
+  const cacTot=M.cac.reduce((s,r)=>s+(r.c||0),0);
+  return{capexTot,dep,matBase,matMerma,cvUnit,nom,cif,reg,fixOp,fixTot,cacTot};
+}
+
+function calcMonth(u,precio,cvUnit,fixOp,dep,tax=0.3){
+  const ing=u*precio;const cv=u*cvUnit;
+  const ebitda=ing-cv-fixOp;const ebit=ebitda-dep;
+  const imp=ebit>0?ebit*tax:0;const ptu=ebit>0?ebit*0.1:0;
+  const un=ebit-imp-ptu;const fcf=un+dep;
+  return{ing,cv,ebitda,ebit,imp,ptu,un,fcf};
+}
+
+function buildYear(m1,crecM,T,ap=0,ac=0){
+  const p=M.precio*(1+ap/100);const cv=T.cvUnit*(1+ac/100);
+  let months=[],u=m1*(M.conv/100);
+  for(let m=0;m<12;m++){
+    months.push({u:Math.round(u),...calcMonth(u,p,cv,T.fixOp,T.dep)});
+    u*=(1+crecM/100);
+  }
+  return months;
+}
+
+const CHS={};
+function dc(id){if(CHS[id]){CHS[id].destroy();delete CHS[id];}}
+const COPTS={responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label||""}: ${$f(c.parsed.y)}`}}},
+  scales:{x:{ticks:{color:"#a1a1aa",font:{size:10},maxTicksLimit:12},grid:{color:"rgba(0,0,0,0.04)"}},
+          y:{ticks:{color:"#a1a1aa",font:{size:10},callback:v=>$$(v)},grid:{color:"rgba(0,0,0,0.04)"}}}};
+
+let rcTimer=null;
+function rc(){clearTimeout(rcTimer);rcTimer=setTimeout(_rc,60);}
+
+function _rc(){
+  M.precio=+(document.getElementById("precio")?.value)||M.precio;
+  M.uprod=+(document.getElementById("uprod")?.value)||M.uprod;
+  M.costoReg=+(document.getElementById("costo-reg")?.value)||M.costoReg;
+  M.flete=+(document.getElementById("costo-flete")?.value)||M.flete;
+  M.clientesMes=+(document.getElementById("clientes-m")?.value)||M.clientesMes;
+  M.comprasCliente=+(document.getElementById("compras-c")?.value)||M.comprasCliente;
+  M.ltvPer=+(document.getElementById("ltv-per")?.value)||M.ltvPer;
+  M.wacc=+(document.getElementById("wacc")?.value)||M.wacc;
+  M.rr=+(document.getElementById("rr")?.value)||M.rr;
+  M.gRate=+(document.getElementById("grate")?.value)||M.gRate;
+  M.tD=+(document.getElementById("tdeuda")?.value)||M.tD;
+  M.sc[M.scen].m1=+(document.getElementById("sc-m1")?.value)||M.sc[M.scen].m1;
+
+  const T=getT();const uVend=M.uprod*(M.conv/100);const wacc=M.wacc/100;
+  set("kpi-mat",$$(T.matBase));set("kpi-dr",$$(T.matMerma));set("kpi-cv",$$(T.cvUnit));
+  set("kpi-nom",$$(T.nom));set("kpi-cif",$$(T.cif));set("kpi-dep-c",$$(T.dep));set("kpi-fij",$$(T.fixTot));
+
+  const cfUnit=uVend>0?T.fixTot/uVend:0;
+  const cu=T.cvUnit+cfUnit;const mc=M.precio-T.cvUnit;
+  const mNeto=M.precio-cu;const mNetoPct=M.precio>0?mNeto/M.precio:0;
+  const pe=mc>0?Math.ceil(T.fixTot/mc):Infinity;
+
+  set("kpi-cu",$$(cu));setc("kpi-cu",cu>M.precio?"var(--ro)":"var(--ink)");
+  set("kpi-mu",$$(mNeto));setc("kpi-mu",mNeto>0?"var(--em)":"var(--ro)");
+  set("kpi-mp",pct(mNetoPct));setc("kpi-mp",mNetoPct>0.4?"var(--em)":mNetoPct>0.2?"var(--am)":"var(--ro)");
+  set("kpi-pe",isFinite(pe)?num(pe)+" u":"∞");
+  set("kpi-pe-s",isFinite(pe)?"Ventas mín: "+$f(pe*M.precio):"No alcanza equilibrio");
+
+  const ct=document.getElementById("t-costeo-detail");
+  if(ct){
+    const rows=[
+      ["Costo variable/u (con merma)",$f(T.cvUnit),"var(--ro)"],
+      ["  · Materiales + merma",$f(T.matMerma),""],
+      ["  · Comisión distribución",$f(M.precio*(M.comision/100)),""],
+      ["  · Flete por unidad",$f(M.flete),""],
+      ["Costos fijos totales/mes",$f(T.fixTot),"var(--vi)"],
+      ["Unidades producidas/mes",num(M.uprod),""],
+      ["Unidades vendidas ("+M.conv+"%)",num(uVend),""],
+      ["Costo fijo por unidad",$f(cfUnit),""],
+      ["═══ COSTO UNITARIO TOTAL",$f(cu),cu>M.precio?"var(--ro)":"var(--em)"],
+      ["Precio de venta",$f(M.precio),"var(--sk)"],
+      ["Margen contribución/u",$f(mc),mc>0?"var(--em)":"var(--ro)"],
+      ["Margen bruto/u",$f(mNeto),mNeto>0?"var(--em)":"var(--ro)"],
+      ["Margen bruto %",pct(mNetoPct),mNetoPct>0.4?"var(--em)":mNetoPct>0?"var(--am)":"var(--ro)"],
+      ["Punto de equilibrio",isFinite(pe)?num(pe)+" unidades":"∞","var(--vi)"],
+      ["PE en pesos",isFinite(pe)?$f(pe*M.precio):"∞",""],
+    ];
+    ct.innerHTML=rows.map(([l,v,c],i)=>`<tr style="border-bottom:1px solid var(--paper3)">
+      <td style="padding:6px 0;color:${i===8?"var(--ink)":"var(--ink3)"};font-weight:${i===8?700:400}">${l}</td>
+      <td style="padding:6px 0;text-align:right;font-family:JetBrains Mono,monospace;color:${c||"var(--ink)"};font-weight:${i===8?700:500}">${v}</td>
+    </tr>`).join("");
+  }
+
+  const cip=document.getElementById("costeo-ip");
+  if(cip){
+    let cls,ico,tit,txt;
+    if(cu>=M.precio){cls="ip ip-ro";ico="🚨";tit="¡Costo mayor que precio — pérdida garantizada!";txt=`Tu costo unitario (${$f(cu)}) es mayor o igual al precio (${$f(M.precio)}). <strong>Cada venta genera pérdida.</strong> Soluciones: sube el precio, reduce materiales, o produce más unidades para diluir costos fijos.`;}
+    else if(mNetoPct<0.2){cls="ip ip-am";ico="⚠️";tit="Margen bajo — estructura frágil";txt=`Con ${pct(mNetoPct)} de margen, cualquier aumento en costos puede tornarte no rentable. PE: ${isFinite(pe)?num(pe)+" u":"indefinido"}. <strong>¿Puedes mejorar el precio o reducir la merma?</strong>`;}
+    else if(mNetoPct<0.4){cls="ip ip-am";ico="📊";tit="Margen aceptable — hay espacio de mejora";txt=`Margen del ${pct(mNetoPct)}. PE: ${isFinite(pe)?num(pe)+" u":"—"}. Produciendo ${num(uVend)} unidades, ${uVend>=pe?"<strong>ya superas el equilibrio</strong> — zona de ganancias.":"<strong>estás por debajo del equilibrio</strong> — operando con pérdida."}`;}
+    else{cls="ip ip-gn";ico="✅";tit="Excelente estructura de márgenes";txt=`Con ${pct(mNetoPct)} de margen bruto el negocio es sólido. PE de ${isFinite(pe)?num(pe)+" u":" — "} = ${isFinite(pe)?pct(pe/uVend)+" de tu producción":" — "}. <strong>Un margen >40% es lo que buscan los inversionistas.</strong>`;}
+    cip.className=cls;cip.innerHTML=`<div class="ip-ic">${ico}</div><div><div class="ip-t">${tit}</div><div class="ip-b">${txt}</div></div>`;
+  }
+
+  _buildPEChart(T.fixTot,T.cvUnit,M.precio,pe);
+
+  const cacUnit=M.clientesMes>0?T.cacTot/M.clientesMes:0;
+  const ltv=mc*(M.comprasCliente)*(M.ltvPer/12)*(M.retencion/100+0.5);
+  const lcRatio=cacUnit>0?ltv/cacUnit:0;
+  const cacPB=mc>0?cacUnit/mc:Infinity;
+  set("kpi-cac",$$(cacUnit));set("kpi-ltv",$$(ltv));
+  set("kpi-lc",lcRatio.toFixed(1)+"×");setc("kpi-lc",lcRatio>=3?"var(--em)":lcRatio>=1.5?"var(--am)":"var(--ro)");
+  set("kpi-cpb",isFinite(cacPB)?cacPB.toFixed(1)+" m":"∞");
+  const cip2=document.getElementById("cac-ip");
+  if(cip2&&T.cacTot>0){
+    let cls,ico,tit,txt;
+    if(lcRatio>=3){cls="ip ip-gn";ico="🎯";tit="Ratio LTV/CAC saludable — modelo escalable";txt=`LTV (${$f(ltv)}) es ${lcRatio.toFixed(1)}× el CAC (${$f(cacUnit)}). Recuperas el CAC en ~${isFinite(cacPB)?cacPB.toFixed(1)+" meses.":"un período largo."} <strong>Por cada peso invertido en adquisición recuperas ${lcRatio.toFixed(1)} pesos durante la vida del cliente.</strong>`;}
+    else if(lcRatio>=1.5){cls="ip ip-am";ico="⚠️";tit="Ratio marginal — mejora la retención o el margen";txt=`Ratio ${lcRatio.toFixed(1)}× está por debajo del estándar de 3×. <strong>Estrategias:</strong> aumenta frecuencia de compra, mejora retención con lealtad, sube ticket, o encuentra canales más eficientes.`;}
+    else{cls="ip ip-ro";ico="🚨";tit="Ratio crítico — el modelo destruye valor";txt=`Con ${lcRatio.toFixed(1)}× <strong>gastas más en conseguir clientes de lo que valen</strong>. Revisa: ¿el CAC es realista? ¿El precio genera margen? ¿Los clientes regresan? Este es el punto que más cuestionan los inversionistas.`;}
+    cip2.className=cls;cip2.innerHTML=`<div class="ip-ic">${ico}</div><div><div class="ip-t">${tit}</div><div class="ip-b">${txt}</div></div>`;
+  }
+
+  const CCE=M.DSO+M.DIO-M.DPO;
+  const cvMes=T.cvUnit*uVend;
+  const kt=CCE>0?(CCE/30)*cvMes:0;
+  set("kpi-cce",CCE+" días");setc("kpi-cce",CCE<=0?"var(--em)":CCE<=30?"var(--am)":"var(--ro)");
+  set("kpi-cce-s",`DSO(${M.DSO})+DIO(${M.DIO})-DPO(${M.DPO})`);
+  set("kpi-kt",$$(kt));
+  set("inv-cx",$f(T.capexTot));set("inv-kt",$f(kt));set("inv-rg",$f(M.costoReg*12));
+  const cont=(T.capexTot+kt)*0.1;set("inv-ct",$f(cont));
+  const invTot=T.capexTot+kt+M.costoReg*12+cont;set("inv-tot",$f(invTot));
+  const ktip=document.getElementById("kt-ip");
+  if(ktip){
+    let cls,ico,tit,txt;
+    if(CCE<=0){cls="ip ip-gn";ico="💧";tit="CCE negativo — tus clientes te financian";txt="Cobras antes de pagar. Casi no necesitas capital de trabajo para crecer. Mantén esto negociando más días con proveedores.";}
+    else if(CCE<=30){cls="ip ip-gn";ico="💧";tit="CCE manejable";txt=`Con ${CCE} días necesitas ${$f(kt)} inmovilizado. Posición razonable. Este monto crecerá proporcionalmente cuando escales.`;}
+    else if(CCE<=60){cls="ip ip-am";ico="⚠️";tit="CCE alto — planea el financiamiento de capital";txt=`Con ${CCE} días necesitas ${$f(kt)} flotando. <strong>Negocia más días con proveedores</strong> (aumenta DPO) o reduce inventario con producción más frecuente.`;}
+    else{cls="ip ip-ro";ico="🚨";tit="CCE crítico — riesgo real de iliquidez";txt=`${CCE} días es un ciclo muy largo. Necesitas ${$f(kt)} solo para no quedarte sin efectivo. <strong>Prioridad urgente:</strong> acorta el ciclo antes de escalar o asegura una línea de crédito revolvente.`;}
+    ktip.className=cls;ktip.innerHTML=`<div class="ip-ic">${ico}</div><div><div class="ip-t">${tit}</div><div class="ip-b">${txt}</div></div>`;
+  }
+
+  const scNames=["p","b","o"];let scResults=[];
+  scNames.forEach(sn=>{
+    const sc=M.sc[sn];const a=buildYear(sc.m1,sc.crec,T,sc.ap,sc.ac);
+    scResults.push({tv:a.reduce((s,m)=>s+m.ing,0),tu:a.reduce((s,m)=>s+m.u,0),te:a.reduce((s,m)=>s+m.ebitda,0)});
+  });
+  set("sc-pv",$$(scResults[0].tv));set("sc-pu",num(scResults[0].tu)+" u");
+  set("sc-bv",$$(scResults[1].tv));set("sc-bu",num(scResults[1].tu)+" u");
+  set("sc-ov",$$(scResults[2].tv));set("sc-ou",num(scResults[2].tu)+" u");
+  set("sc-eb",$$(scResults[1].te));setc("sc-eb",scResults[1].te>=0?"var(--am)":"var(--ro)");
+  _buildScChart(scResults);
+
+  const bs=M.sc.b;const a1=buildYear(bs.m1,bs.crec,T,bs.ap,bs.ac);
+  const lu=a1[11].u/(M.conv/100)*(1+bs.crec/100);
+  const a2=buildYear(lu*(M.conv/100),bs.crec,T,bs.ap,bs.ac);
+  _buildProj(a1,a2,T);_buildEstados(a1,a2,T,invTot);
+  _buildVal(a1,a2,T,invTot,wacc);_buildSens(T,pe,invTot,wacc);
+  _buildDictamen(T,mNetoPct,pe,lcRatio,CCE,a1,a2,invTot,wacc);
+  _updateProgress(T,mNetoPct,invTot);
+}
+
+function _buildPEChart(fijos,cvUnit,precio,pe){
+  const el=document.getElementById("ch-pe");if(!el)return;dc("pe");
+  const maxU=isFinite(pe)?Math.max(pe*2,200):1000;const n=20;
+  const labs=Array.from({length:n+1},(_,i)=>Math.round(i*maxU/n));
+  CHS["pe"]=new Chart(el,{type:"line",data:{
+    labels:labs.map(u=>num(u)+"u"),
+    datasets:[
+      {label:"Ingresos",data:labs.map(u=>u*precio),borderColor:"#059669",backgroundColor:"rgba(5,150,105,0.05)",tension:0.1,pointRadius:0,borderWidth:2.5},
+      {label:"Costos totales",data:labs.map(u=>fijos+u*cvUnit),borderColor:"#e11d48",backgroundColor:"rgba(225,29,72,0.04)",tension:0.1,pointRadius:0,borderWidth:2.5},
+      {label:"Costos fijos",data:labs.map(()=>fijos),borderColor:"#d97706",borderDash:[5,4],backgroundColor:"transparent",pointRadius:0,borderWidth:1.5},
+    ]},options:{...COPTS}});
+  const ci=document.getElementById("ci-pe");
+  if(ci){const z=isFinite(pe)?`La línea verde (ingresos) cruza la roja (costos totales) en <strong>${num(pe)} unidades</strong> — ese es el Punto de Equilibrio. A la izquierda: pérdida. A la derecha: ganancia. La línea naranja punteada son los costos fijos que pagas aunque no vendas nada.`:"Con los parámetros actuales los ingresos nunca superan los costos. Ajusta precio o reduce costos.";ci.innerHTML=`📊 <strong>Cómo leer esta gráfica:</strong> ${z}`;}
+}
+
+function _buildScChart(res){
+  const el=document.getElementById("ch-sc");if(!el)return;dc("sc");
+  CHS["sc"]=new Chart(el,{type:"bar",data:{
+    labels:["Pesimista","Base","Optimista"],
+    datasets:[
+      {label:"Ventas A1",data:res.map(r=>r.tv),backgroundColor:["rgba(225,29,72,0.7)","rgba(2,132,199,0.7)","rgba(5,150,105,0.7)"],borderRadius:5},
+      {label:"EBITDA A1",data:res.map(r=>r.te),backgroundColor:["rgba(225,29,72,0.25)","rgba(2,132,199,0.25)","rgba(5,150,105,0.25)"],borderRadius:5},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},color:"#71717a"}}},
+      scales:{x:{ticks:{color:"#71717a"},grid:{display:false}},y:{ticks:{color:"#71717a",callback:v=>$$(v)},grid:{color:"rgba(0,0,0,0.05)"}}}}});
+  const ci=document.getElementById("ci-sc");
+  if(ci){const ok=res[0].te>0;ci.innerHTML=`📊 <strong>Cómo leer esta gráfica:</strong> Barras oscuras = ventas totales año 1; barras claras = EBITDA. ${ok?"<strong style=\"color:var(--em)\">Tu escenario pesimista es EBITDA positivo — el proyecto tiene colchón real ante adversidades.</strong>":"<strong style=\"color:var(--ro)\">Tu escenario pesimista muestra EBITDA negativo — el proyecto es frágil. Busca reducir costos fijos.</strong>"}  La diferencia entre escenarios muestra sensibilidad al mercado.`;}
+}
+
+const MES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+
+function _buildProj(a1,a2,T){
+  const sum=(arr,fn)=>arr.reduce((s,m)=>s+fn(m),0);
+  const sv1=sum(a1,m=>m.ing),su1=sum(a1,m=>m.u),se1=sum(a1,m=>m.ebitda),sn1=sum(a1,m=>m.un);
+  const sv2=sum(a2,m=>m.ing),su2=sum(a2,m=>m.u);
+  set("kpi-v1",$$(sv1));set("kpi-v1u",num(su1)+" unidades");
+  set("kpi-v2",$$(sv2));set("kpi-v2u",num(su2)+" unidades");
+  set("kpi-eb1",$$(se1));setc("kpi-eb1",se1>=0?"var(--am)":"var(--ro)");
+  set("kpi-un1",$$(sn1));setc("kpi-un1",sn1>=0?"var(--vi)":"var(--ro)");
+  const pp=a1.findIndex(m=>m.ebitda>0);
+  set("kpi-eb1s",pp>=0?"Rentable desde mes "+(pp+1):"Sin rentabilidad año 1");
+  const mkTbl=(arr,id)=>{
+    const el=document.getElementById(id);if(!el)return;
+    const tot=fn=>arr.reduce((s,m)=>s+fn(m),0);
+    const mkR=(lbl,fn,cls="")=>`<tr class="${cls}"><td>${lbl}</td>${arr.map(m=>{const v=fn(m);return`<td class="${v<0?"neg":""}">${$f(v)}</td>`;}).join("")}<td class="${tot(fn)<0?"neg":""}">${$f(tot(fn))}</td></tr>`;
+    el.innerHTML=`<thead><tr><th>Concepto</th>${MES.map(m=>`<th>${m}</th>`).join("")}<th>Total</th></tr></thead>
+    <tbody>
+    <tr><td>Unidades vendidas</td>${arr.map(m=>`<td class="neu">${num(m.u)}</td>`).join("")}<td class="neu">${num(tot(m=>m.u))}</td></tr>
+    ${mkR("Ingresos netos",m=>m.ing,"acc")}
+    ${mkR("(-) Costo variable",m=>-m.cv)}
+    ${mkR("(-) Costos fijos op.",m=>-T.fixOp)}
+    ${mkR("EBITDA",m=>m.ebitda,"str")}
+    ${mkR("(-) Depreciación",m=>-T.dep)}
+    ${mkR("EBIT",m=>m.ebit,"str")}
+    ${mkR("(-) ISR 30%",m=>-m.imp)}
+    ${mkR("(-) PTU 10%",m=>-m.ptu)}
+    ${mkR("Utilidad neta",m=>m.un,"acc")}
+    </tbody>`;
+  };
+  mkTbl(a1,"t-a1");mkTbl(a2,"t-a2");
+  const el=document.getElementById("ch-proj");if(!el)return;dc("proj");
+  const all=[...a1,...a2];
+  const labs=[...MES.map(m=>m+" A1"),...MES.map(m=>m+" A2")];
+  CHS["proj"]=new Chart(el,{type:"line",data:{labels:labs,datasets:[
+    {label:"Ingresos",data:all.map(m=>m.ing),borderColor:"#059669",backgroundColor:"rgba(5,150,105,0.05)",tension:0.4,pointRadius:2,borderWidth:2.5},
+    {label:"Costos totales",data:all.map(m=>m.cv+T.fixTot),borderColor:"#e11d48",backgroundColor:"rgba(225,29,72,0.04)",tension:0.4,pointRadius:2,borderWidth:2},
+    {label:"EBITDA",data:all.map(m=>m.ebitda),borderColor:"#d97706",backgroundColor:"rgba(217,119,6,0.04)",tension:0.4,pointRadius:2,borderWidth:2,borderDash:[4,3]},
+    {label:"Utilidad neta",data:all.map(m=>m.un),borderColor:"#0284c7",backgroundColor:"rgba(2,132,199,0.04)",tension:0.4,pointRadius:2,borderWidth:1.5,borderDash:[2,4]},
+  ]},options:{...COPTS}});
+  const ci=document.getElementById("ci-proj");
+  if(ci){const cross=pp>=0?`La línea de EBITDA cruza el cero en el <strong>mes ${pp+1} (${MES[pp]})</strong>.`:"La línea de EBITDA no cruza el cero en el año 1.";ci.innerHTML=`📊 <strong>Cómo leer esta gráfica:</strong> Cuando la línea verde (ingresos) supera a la roja (costos), el negocio opera con utilidades. ${cross} La brecha creciente entre líneas es el <strong>apalancamiento operativo</strong>: a mayor volumen, la ganancia crece más rápido porque los costos fijos ya están cubiertos. A1 = año 1, A2 = año 2.`;}
+}
+
+function _buildEstados(a1,a2,T,invTot){
+  const sum=(arr,fn)=>arr.reduce((s,m)=>s+fn(m),0);
+  const y1={v:sum(a1,m=>m.ing),cv:sum(a1,m=>m.cv),eb:sum(a1,m=>m.ebitda),ebit:sum(a1,m=>m.ebit),imp:sum(a1,m=>m.imp+m.ptu),un:sum(a1,m=>m.un),fcf:sum(a1,m=>m.fcf),dep:T.dep*12};
+  const y2={v:sum(a2,m=>m.ing),cv:sum(a2,m=>m.cv),eb:sum(a2,m=>m.ebitda),ebit:sum(a2,m=>m.ebit),imp:sum(a2,m=>m.imp+m.ptu),un:sum(a2,m=>m.un),fcf:sum(a2,m=>m.fcf),dep:T.dep*12};
+  const pyl=document.getElementById("t-pyl");
+  if(pyl){
+    const R=(l,f1,f2,cls="")=>`<tr class="${cls}"><td>${l}</td><td class="${f1<0?"neg":f1>0?"pos":""}">${$f(f1)}</td><td class="${f2<0?"neg":f2>0?"pos":""}">${$f(f2)}</td></tr>`;
+    pyl.innerHTML=`<thead><tr><th>Concepto</th><th>Año 1</th><th>Año 2</th></tr></thead><tbody>
+    ${R("(+) Ingresos netos",y1.v,y2.v,"acc")}
+    ${R("(-) COGS / Costo variable",-y1.cv,-y2.cv)}
+    ${R("Utilidad bruta",y1.v-y1.cv,y2.v-y2.cv,"str")}
+    ${R("(-) Costos fijos operativos",-T.fixOp*12,-T.fixOp*12)}
+    ${R("EBITDA",y1.eb,y2.eb,"str")}
+    ${R("(-) Depreciación",-y1.dep,-y2.dep)}
+    ${R("EBIT (Utilidad operativa)",y1.ebit,y2.ebit,"str")}
+    ${R("(-) ISR (30%) + PTU (10%)",-y1.imp,-y2.imp)}
+    ${R("Utilidad neta",y1.un,y2.un,"acc")}</tbody>`;
+  }
+  const bal=document.getElementById("t-bal");
+  if(bal){
+    const af1=T.capexTot-y1.dep;const af2=af1-y2.dep;
+    bal.innerHTML=`<thead><tr><th>Concepto</th><th>Año 1</th><th>Año 2</th></tr></thead><tbody>
+    <tr class="str"><td>ACTIVOS</td><td></td><td></td></tr>
+    <tr><td>Activos fijos netos</td><td class="neu">${$f(af1)}</td><td class="neu">${$f(af2)}</td></tr>
+    <tr><td>Efectivo operativo</td><td class="${y1.fcf>=0?"pos":"neg"}">${$f(Math.max(0,y1.fcf))}</td><td class="${y1.fcf+y2.fcf>=0?"pos":"neg"}">${$f(Math.max(0,y1.fcf+y2.fcf))}</td></tr>
+    <tr><td>Capital de trabajo</td><td class="pos">${$f(y1.v*0.08)}</td><td class="pos">${$f(y2.v*0.08)}</td></tr>
+    <tr class="str"><td>TOTAL ACTIVOS</td><td>${$f(af1+Math.max(0,y1.fcf)+y1.v*0.08)}</td><td>${$f(af2+Math.max(0,y1.fcf+y2.fcf)+y2.v*0.08)}</td></tr>
+    <tr class="str"><td>PASIVOS + CAPITAL</td><td></td><td></td></tr>
+    <tr><td>Deuda financiera</td><td class="neg">${$f(invTot*(M.pctD/100))}</td><td class="neg">${$f(invTot*(M.pctD/100)*0.65)}</td></tr>
+    <tr><td>Capital social</td><td class="neu">${$f(invTot*(1-M.pctD/100))}</td><td class="neu">${$f(invTot*(1-M.pctD/100))}</td></tr>
+    <tr><td>Utilidades acumuladas</td><td class="${y1.un>=0?"pos":"neg"}">${$f(y1.un)}</td><td class="${y1.un+y2.un>=0?"pos":"neg"}">${$f(y1.un+y2.un)}</td></tr>
+    </tbody>`;
+  }
+  const fef=document.getElementById("t-fef");
+  if(fef){
+    const int=invTot*(M.pctD/100)*(M.tD/100);
+    fef.innerHTML=`<thead><tr><th>Concepto</th><th>Año 1</th><th>Año 2</th></tr></thead><tbody>
+    <tr class="str"><td>OPERATIVOS</td><td></td><td></td></tr>
+    <tr><td>Utilidad neta</td><td class="${y1.un>=0?"pos":"neg"}">${$f(y1.un)}</td><td class="${y2.un>=0?"pos":"neg"}">${$f(y2.un)}</td></tr>
+    <tr><td>(+) Depreciación (no-cash)</td><td class="pos">${$f(y1.dep)}</td><td class="pos">${$f(y2.dep)}</td></tr>
+    <tr><td>(±) Cambio capital trabajo</td><td class="neu">$0</td><td class="neg">${$f(-(y2.v-y1.v)*0.04)}</td></tr>
+    <tr class="acc"><td>Flujo Operativo (FCO)</td><td class="${y1.fcf>=0?"pos":"neg"}">${$f(y1.fcf)}</td><td class="${y2.fcf>=0?"pos":"neg"}">${$f(y2.fcf)}</td></tr>
+    <tr class="str"><td>INVERSIÓN</td><td></td><td></td></tr>
+    <tr><td>(-) CAPEX inicial</td><td class="neg">${$f(-T.capexTot)}</td><td class="neu">$0</td></tr>
+    <tr class="acc"><td>Flujo de Inversión (FCI)</td><td class="neg">${$f(-T.capexTot)}</td><td class="neu">$0</td></tr>
+    <tr class="str"><td>FINANCIAMIENTO</td><td></td><td></td></tr>
+    <tr><td>(+) Deuda contraída</td><td class="pos">${$f(invTot*(M.pctD/100))}</td><td class="neu">$0</td></tr>
+    <tr><td>(+) Capital aportado</td><td class="pos">${$f(invTot*(1-M.pctD/100))}</td><td class="neu">$0</td></tr>
+    <tr><td>(-) Intereses pagados</td><td class="neg">${$f(-int)}</td><td class="neg">${$f(-int*0.65)}</td></tr>
+    <tr class="acc"><td>Flujo de Financiamiento (FCF)</td><td class="pos">${$f(invTot-int)}</td><td class="neg">${$f(-int*0.65)}</td></tr>
+    <tr class="tot"><td>FLUJO NETO DEL PERÍODO</td><td class="${y1.fcf-T.capexTot+invTot-int>=0?"pos":"neg"}">${$f(y1.fcf-T.capexTot+invTot-int)}</td><td class="${y2.fcf-int*0.65>=0?"pos":"neg"}">${$f(y2.fcf-int*0.65)}</td></tr>
+    </tbody>`;
+  }
+  const eip=document.getElementById("est-ip");
+  if(eip){const ok=y1.un>0;eip.className=`ip ${ok?"ip-gn":"ip-am"}`;eip.innerHTML=`<div class="ip-ic">📋</div><div><div class="ip-t">${ok?"Estados financieros positivos — proyecto rentable":"Revisa la estructura — hay pérdidas en año 1"}</div><div class="ip-b">El P&L muestra ${ok?`utilidad neta de <strong>${$f(y1.un)}</strong> en año 1.`:`pérdidas de <strong>${$f(Math.abs(y1.un))}</strong> en año 1.`} El Flujo Operativo (FCO) de <strong>${$f(y1.fcf)}</strong> es la métrica que los inversionistas priorizan sobre la utilidad neta — muestra el efectivo real generado. La depreciación de <strong>${$f(y1.dep)}</strong> es un <em>escudo fiscal</em>: reduce impuestos sin salir efectivo, por eso el FCO suele ser mayor que la utilidad neta.</div></div>`;}
+}
+
+function _buildVal(a1,a2,T,invTot,wacc){
+  const sum=(arr,fn)=>arr.reduce((s,m)=>s+fn(m),0);
+  const f1=sum(a1,m=>m.fcf),f2=sum(a2,m=>m.fcf);
+  const f3=f2*1.15,f4=f3*1.12,f5=f4*1.10;
+  const flows=[f1,f2,f3,f4,f5];const g=M.gRate/100;
+  const tv=wacc>g?(f5*(1+g))/(wacc-g):f5*10;
+  const pvF=flows.map((f,i)=>f/Math.pow(1+wacc,i+1));
+  const pvTV=tv/Math.pow(1+wacc,5);
+  const vpn=-invTot+pvF.reduce((s,v)=>s+v,0)+pvTV;
+  const rr=M.rr/100;
+  const posF=flows.map(f=>Math.max(f,0));
+  const negF=[-invTot,...flows.map(f=>Math.min(f,0))];
+  const fvPos=posF.reduce((s,f,i)=>s+f*Math.pow(1+rr,4-i),0);
+  const pvNeg=Math.abs(negF.reduce((s,f,i)=>s+f/Math.pow(1+wacc,i),0));
+  const tirm=pvNeg>0?Math.pow(fvPos/pvNeg,1/5)-1:null;
+  let cum=-invTot,cumd=-invTot,pb=null,pbd=null;
+  let uu=M.sc.b.m1*(M.conv/100);
+  for(let m=0;m<60&&(!pb||!pbd);m++){
+    const f=calcMonth(uu,M.precio,T.cvUnit,T.fixOp,T.dep);
+    cum+=f.fcf;cumd+=f.fcf/Math.pow(1+wacc,m/12);
+    if(!pb&&cum>=0)pb=m+1;if(!pbd&&cumd>=0)pbd=m+1;
+    uu*=(1+M.sc.b.crec/100);
+  }
+  const eqInv=invTot*(1-M.pctD/100);
+  const roe=eqInv>0?sum(a1,m=>m.un)/eqInv:0;
+  const ir=invTot>0?vpn/invTot:0;
+  set("kpi-vpn",$$(vpn));setc("kpi-vpn",vpn>0?"var(--em)":"var(--ro)");
+  set("kpi-vpns",vpn>0?"El proyecto CREA valor":"El proyecto DESTRUYE valor");
+  shtml("kpi-vpnb",`<span class="kb ${vpn>0?"bg":"br"}">${vpn>0?"✓ Atractivo":"✗ No viable"}</span>`);
+  set("kpi-tirm",tirm!==null?pct(tirm):"N/A");setc("kpi-tirm",tirm&&tirm>wacc?"var(--em)":"var(--ro)");
+  set("kpi-tirms",tirm?`WACC ${M.wacc}% | ${tirm>wacc?"Supera el umbral ✓":"Por debajo ✗"}`:"");
+  set("kpi-pb",pb?(pb>=12?Math.ceil(pb/12)+" años":pb+" meses"):">5 años");
+  set("kpi-pbd",pbd?(pbd>=12?Math.ceil(pbd/12)+" años":pbd+" meses"):">5 años");
+  set("kpi-ir",(1+ir).toFixed(2)+"×");setc("kpi-ir",ir>0?"var(--em)":ir>-0.3?"var(--am)":"var(--ro)");
+  set("kpi-roe",pct(roe));setc("kpi-roe",roe>0.2?"var(--em)":roe>0?"var(--am)":"var(--ro)");
+  const tv2=document.getElementById("t-val");
+  if(tv2){
+    let cumVPN=-invTot;
+    tv2.innerHTML=`<thead><tr><th>Concepto</th><th>Año 0</th><th>Año 1</th><th>Año 2</th><th>Año 3</th><th>Año 4</th><th>Año 5</th></tr></thead>
+    <tbody>
+    <tr><td>Inversión inicial</td><td class="neg">${$f(-invTot)}</td>${'<td class="neu">—</td>'.repeat(5)}</tr>
+    <tr><td>Flujo libre (FCF)</td><td class="neu">—</td>${flows.map(f=>`<td class="${f>=0?"pos":"neg"}">${$f(f)}</td>`).join("")}</tr>
+    <tr><td>Factor descuento (${M.wacc}%)</td><td>1.00×</td>${flows.map((_,i)=>`<td class="neu">${(1/Math.pow(1+wacc,i+1)).toFixed(3)}×</td>`).join("")}</tr>
+    <tr class="str"><td>Valor presente</td><td class="neu">—</td>${pvF.map(v=>`<td class="${v>=0?"pos":"neg"}">${$f(v)}</td>`).join("")}</tr>
+    <tr><td>V. Terminal descontado</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="pos">${$f(pvTV)}</td></tr>
+    <tr class="acc"><td>VPN acumulado</td><td class="neg">${$f(-invTot)}</td>${flows.map((_,i)=>{cumVPN+=pvF[i]+(i===4?pvTV:0);return`<td class="${cumVPN>=0?"pos":"neg"}">${$f(cumVPN)}</td>`;}).join("")}</tr>
+    </tbody>`;
+  }
+  const elV=document.getElementById("ch-val");if(!elV)return;dc("val");
+  let cumArr=[],cv2=-invTot,uu2=M.sc.b.m1*(M.conv/100);
+  for(let m=0;m<60;m++){const f=calcMonth(uu2,M.precio,T.cvUnit,T.fixOp,T.dep);cv2+=f.fcf;cumArr.push(cv2);uu2*=(1+M.sc.b.crec/100);}
+  CHS["val"]=new Chart(elV,{type:"line",data:{
+    labels:Array.from({length:60},(_,i)=>(i+1)%6===0?"M"+(i+1):""),
+    datasets:[{label:"Flujo acumulado",data:cumArr,borderColor:cumArr[59]>=0?"#059669":"#e11d48",backgroundColor:cumArr[59]>=0?"rgba(5,150,105,0.08)":"rgba(225,29,72,0.08)",tension:0.4,fill:true,pointRadius:0,
+      segment:{borderColor:ctx=>ctx.p0.parsed.y<0?"#e11d48":"#059669"}}]},
+    options:{...COPTS}});
+  const civ=document.getElementById("ci-val");
+  if(civ){civ.innerHTML=`📊 <strong>Cómo leer esta gráfica:</strong> El eje Y muestra el flujo de caja acumulado desde el día 0. Comienza en ${$f(-invTot)} (la inversión inicial). ${pb?`La curva cruza el cero en el <strong>mes ${pb}</strong> — ese es tu payback (recuperación de inversión).`:"La curva no cruza el cero en 5 años con los parámetros actuales."} Zona roja = pérdida acumulada; zona verde = ganancia neta generada. ${cumArr[59]>=0?`Al mes 60 el proyecto acumuló <strong>${$f(cumArr[59])}</strong> de valor neto.`:"Considera revisar supuestos clave para mejorar el perfil de retorno."}`;}
+  const vip=document.getElementById("val-ip");
+  if(vip){const ok=vpn>0&&tirm&&tirm>wacc;vip.className=`ip ${ok?"ip-gn":vpn>0?"ip-am":"ip-ro"}`;vip.innerHTML=`<div class="ip-ic">${ok?"💰":vpn>0?"📊":"📉"}</div><div><div class="ip-t">${ok?"Proyecto atractivo — todos los indicadores positivos":vpn>0?"VPN positivo pero TIRM por revisar":"Indicadores financieros negativos"}</div><div class="ip-b"><strong>VPN ${$f(vpn)}:</strong> ${vpn>0?`por cada $100 invertidos, este proyecto genera $${(vpn/invTot*100+100).toFixed(0)} en valor presente — <strong>${(vpn/invTot*100).toFixed(1)}% de rendimiento sobre la inversión.</strong>`:"el proyecto destruye riqueza con los supuestos actuales."}<br><br><strong>TIRM ${tirm?pct(tirm):"N/A"}:</strong> ${tirm?tirm>wacc?`supera el WACC de ${M.wacc}% — el rendimiento compensa el riesgo del proyecto.`:`no alcanza el WACC de ${M.wacc}% — el rendimiento no justifica el riesgo.`:"no calculable — revisa los flujos negativos."}<br><br><strong>Payback ${pb?(pb>=12?Math.ceil(pb/12)+" años":pb+" meses"):">5 años"}:</strong> ${pb&&pb<=36?"plazo razonable para un inversionista ángel.":pb&&pb<=60?"plazo largo — solo inversionistas de largo plazo.":"muy difícil de financiar con este perfil."}</div></div>`;}
+}
+
+function _buildSens(T,pe,invTot,wacc){
+  const vp=1+M.vp/100,vc=1+M.vc/100,vf=1+M.vf/100,vu=1+M.vu/100;
+  const aP=M.precio*vp,aCV=T.cvUnit*vc,aFO=T.fixOp*vf,aDep=T.dep;
+  const aFT=aFO+aDep,aMC=aP-aCV,aPE=aMC>0?Math.ceil(aFT/aMC):Infinity;
+  const aMargen=aP>0?(aP-aCV)/aP:0;
+  let mons=[],u=M.sc.b.m1*(M.conv/100)*vu;
+  for(let m=0;m<12;m++){mons.push(calcMonth(u,aP,aCV,aFO,aDep));u*=(1+M.sc.b.crec/100);}
+  const aEb=mons.reduce((s,m)=>s+m.ebitda,0);
+  const af1=mons.reduce((s,m)=>s+m.fcf,0);
+  const aVPN=-invTot+af1/wacc*(1-1/Math.pow(1+wacc,5));
+  set("kpi-sv",$$(aVPN));setc("kpi-sv",aVPN>0?"var(--em)":"var(--ro)");
+  shtml("kpi-svb",`<span class="kb ${aVPN>0?"bg":"br"}">${aVPN>0?"Sigue viable":"No viable"}</span>`);
+  set("kpi-se",$$(aEb));setc("kpi-se",aEb>=0?"var(--sk)":"var(--ro)");
+  set("kpi-spe",isFinite(aPE)?num(aPE)+" u":"∞");
+  set("kpi-sm",pct(aMargen));setc("kpi-sm",aMargen>0.4?"var(--vi)":aMargen>0.2?"var(--am)":"var(--ro)");
+  const sip=document.getElementById("sens-ip");
+  if(sip){
+    const noChg=M.vp===0&&M.vc===0&&M.vf===0&&M.vu===0;
+    if(noChg){sip.className="ip ip-bl";sip.innerHTML='<div class="ip-ic">🎛️</div><div><div class="ip-t">Mueve los controles para probar escenarios</div><div class="ip-b">Arrastra cada slider para ver cómo cambian VPN, EBITDA y punto de equilibrio. Prueba: ¿qué pasa si el precio baja 20%? ¿Si costos suben 30%? ¿Si solo vendes la mitad?</div></div>';}
+    else{const cls=aVPN>0?"ip ip-gn":aEb>0?"ip ip-am":"ip ip-ro";sip.className=cls;sip.innerHTML=`<div class="ip-ic">${aVPN>0?"✅":aEb>0?"⚠️":"🚨"}</div><div><div class="ip-t">${aVPN>0?"El proyecto mantiene viabilidad":aEb>0?"Operativo pero VPN negativo":"No viable bajo estas condiciones"}</div><div class="ip-b">Con precio ${M.vp>=0?"+":""}${M.vp}%, CV ${M.vc>=0?"+":""}${M.vc}%, CF ${M.vf>=0?"+":""}${M.vf}%, unidades ${M.vu>=0?"+":""}${M.vu}%:<br>EBITDA año 1 = <strong>${$f(aEb)}</strong> | PE ajustado = <strong>${isFinite(aPE)?num(aPE)+" u":"∞"}</strong> | Margen = <strong>${pct(aMargen)}</strong></div></div>`;}
+  }
+  const el=document.getElementById("ch-tor");if(!el)return;dc("tor");
+  const baseEb=(()=>{let u2=M.sc.b.m1*(M.conv/100),s=0;for(let m=0;m<12;m++){s+=calcMonth(u2,M.precio,T.cvUnit,T.fixOp,T.dep).ebitda;u2*=(1+M.sc.b.crec/100);}return s;})();
+  const delta=(varFn)=>{const{aP2,aCV2,aFO2}=varFn();let u3=M.sc.b.m1*(M.conv/100),s=0;for(let m=0;m<12;m++){s+=calcMonth(u3,aP2,aCV2,aFO2,T.dep).ebitda;u3*=(1+M.sc.b.crec/100);}return s-baseEb;};
+  const vars=[
+    {l:"Precio +20%",v:delta(()=>({aP2:M.precio*1.2,aCV2:T.cvUnit,aFO2:T.fixOp})),c:"rgba(5,150,105,0.7)"},
+    {l:"Precio −20%",v:delta(()=>({aP2:M.precio*0.8,aCV2:T.cvUnit,aFO2:T.fixOp})),c:"rgba(225,29,72,0.7)"},
+    {l:"Costo var. +20%",v:delta(()=>({aP2:M.precio,aCV2:T.cvUnit*1.2,aFO2:T.fixOp})),c:"rgba(225,29,72,0.5)"},
+    {l:"Costo var. −20%",v:delta(()=>({aP2:M.precio,aCV2:T.cvUnit*0.8,aFO2:T.fixOp})),c:"rgba(5,150,105,0.5)"},
+    {l:"Costos fijos +20%",v:delta(()=>({aP2:M.precio,aCV2:T.cvUnit,aFO2:T.fixOp*1.2})),c:"rgba(217,119,6,0.6)"},
+    {l:"Costos fijos −20%",v:delta(()=>({aP2:M.precio,aCV2:T.cvUnit,aFO2:T.fixOp*0.8})),c:"rgba(2,132,199,0.6)"},
+  ];
+  vars.sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+  CHS["tor"]=new Chart(el,{type:"bar",data:{
+    labels:vars.map(v=>v.l),
+    datasets:[{label:"Impacto en EBITDA",data:vars.map(v=>v.v),backgroundColor:vars.map(v=>v.c),borderRadius:4}]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` Δ EBITDA: ${$f(c.parsed.x)}`}}},
+      scales:{x:{ticks:{color:"#a1a1aa",font:{size:10},callback:v=>$$(v)},grid:{color:"rgba(0,0,0,0.05)"}},y:{ticks:{color:"#71717a",font:{size:11}},grid:{display:false}}}}});
+  const cit=document.getElementById("ci-tor");
+  if(cit){const topVar=vars[0];cit.innerHTML=`📊 <strong>Cómo leer el Tornado:</strong> Las barras muestran el impacto en EBITDA anual de un ±20% en cada variable. La barra más larga es tu <strong>variable crítica</strong> — en este caso <strong>"${topVar.l}"</strong> con impacto de ${$f(Math.abs(topVar.v))}. Barras verdes/azules = impacto positivo. Barras rojas/naranja = impacto negativo. Protege tu variable crítica con contratos, eficiencia operativa o estrategia de precios robusta.`;}
+}
+
+function _buildDictamen(T,mPct,pe,lcRatio,CCE,a1,a2,invTot,wacc){
+  const sum=(arr,fn)=>arr.reduce((s,m)=>s+fn(m),0);
+  const v1=sum(a1,m=>m.ing),eb1=sum(a1,m=>m.ebitda),un1=sum(a1,m=>m.un);
+  const v2=sum(a2,m=>m.ing),crecV=(v1>0&&v2>0)?v2/v1-1:0;
+  let score=0,items=[];
+  const add=(ok,pts,lbl,desc)=>{score+=ok?pts:0;items.push({ok,pts,lbl,desc});};
+  add(mPct>0.4,20,"Margen bruto > 40%",mPct>0.4?`✓ Margen del ${pct(mPct)} — atractivo para inversionistas.`:`✗ Margen del ${pct(mPct)} — meta: 40%+. Revisa precio o costos variables.`);
+  add(isFinite(pe)&&pe<M.uprod*(M.conv/100),15,"PE menor a capacidad actual",isFinite(pe)&&pe<M.uprod*(M.conv/100)?`✓ PE (${num(pe)} u) está dentro de tu producción actual — ya puedes alcanzar el equilibrio.`:`✗ PE (${isFinite(pe)?num(pe)+" u":"∞"}) supera tu producción vendida — el equilibrio está fuera de alcance.`);
+  add(lcRatio>=3,15,"LTV/CAC ratio ≥ 3×",lcRatio>=3?`✓ LTV/CAC de ${lcRatio.toFixed(1)}× — modelo de adquisición rentable y escalable.`:`✗ LTV/CAC de ${lcRatio.toFixed(1)}× — por debajo del mínimo de 3× para ser escalable.`);
+  add(CCE<=30,10,"CCE ≤ 30 días",CCE<=30?`✓ CCE de ${CCE} días — ciclo de efectivo manejable.`:`✗ CCE de ${CCE} días — riesgo de iliquidez al escalar el negocio.`);
+  add(eb1>0,15,"EBITDA positivo en año 1",eb1>0?`✓ EBITDA de ${$f(eb1)} en año 1 — el negocio es operativamente rentable.`:`✗ EBITDA negativo (${$f(eb1)}) — el negocio aún no es operativamente rentable.`);
+  add(un1>0,10,"Utilidad neta positiva año 1",un1>0?`✓ Utilidad neta de ${$f(un1)} en año 1.`:`✗ Pérdida neta de ${$f(Math.abs(un1))} en año 1 — aún en déficit después de impuestos.`);
+  add(crecV>0.5,15,"Crecimiento A1→A2 > 50%",crecV>0.5?`✓ Crecimiento de ${pct(crecV)} entre año 1 y 2 — trayectoria de crecimiento sólida.`:`✗ Crecimiento de ${pct(crecV)} entre años — insuficiente para atraer inversión de riesgo.`);
+  const totalPts=items.reduce((s,i)=>s+i.pts,0);
+  const pctScore=Math.round(score/totalPts*100);
+  const grade=pctScore>=80?{g:"A",lbl:"Altamente viable",cls:"ip-gn",ico:"🚀"}
+              :pctScore>=60?{g:"B",lbl:"Viable con ajustes",cls:"ip-am",ico:"✅"}
+              :pctScore>=40?{g:"C",lbl:"Requiere revisión profunda",cls:"ip-am",ico:"⚠️"}
+              :{g:"D",lbl:"No recomendable sin cambios mayores",cls:"ip-ro",ico:"❌"};
+  const grColor=grade.cls==="ip-gn"?"var(--em)":grade.cls==="ip-ro"?"var(--ro)":"var(--am)";
+  const el=document.getElementById("dictamen-body");if(!el)return;
+  el.innerHTML=`
+  <div class="ip ${grade.cls} mb20" style="align-items:center">
+    <div class="ip-ic" style="font-size:36px">${grade.ico}</div>
+    <div style="flex:1"><div class="ip-t" style="font-size:17px">Calificación: <strong>${grade.g}</strong> — ${grade.lbl}</div>
+    <div class="ip-b">Puntaje: <strong>${pctScore}/100</strong> (${score}/${totalPts} pts). Este dictamen se actualiza automáticamente con cada cambio en tus datos.</div></div>
+    <div style="text-align:center"><div style="font-family:Fraunces,serif;font-size:56px;font-weight:900;line-height:1;color:${grColor}">${grade.g}</div><div style="font-size:12px;color:var(--ink3)">Calificación</div></div>
+  </div>
+  <div class="g2 mb20">
+    <div class="card"><div class="ch"><div class="ch-t">📋 Evaluación por criterio</div></div><div class="cb">
+      ${items.map(it=>`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--paper3)">
+        <span style="font-size:16px;flex-shrink:0">${it.ok?"✅":"❌"}</span>
+        <div><div style="font-weight:600;font-size:13px;margin-bottom:2px">${it.lbl} <span class="kb ${it.ok?"bg":"br"}" style="margin-left:6px">${it.pts} pts</span></div>
+        <div style="font-size:12px;color:var(--ink3);line-height:1.6">${it.desc}</div></div>
+      </div>`).join("")}
+    </div></div>
+    <div>
+      <div class="card mb16"><div class="ch"><div class="ch-t">📊 Indicadores clave del proyecto</div></div><div class="cb">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          ${[["Inversión total",$f(invTot)],["Ventas año 1",$f(v1)],["Ventas año 2",$f(v2)],
+             ["EBITDA año 1",$f(eb1)],["Utilidad neta año 1",$f(un1)],["Margen bruto",pct(mPct)],
+             ["Punto de equilibrio",isFinite(pe)?num(pe)+" u":"∞"],["LTV/CAC ratio",lcRatio.toFixed(1)+"×"],
+             ["CCE",CCE+" días"],["Crecimiento A1→A2",pct(crecV)]
+          ].map(([l,v])=>`<tr style="border-bottom:1px solid var(--paper3)"><td style="padding:7px 0;color:var(--ink3)">${l}</td><td style="padding:7px 0;text-align:right;font-family:JetBrains Mono,monospace;font-weight:600">${v}</td></tr>`).join("")}
+        </table>
+      </div></div>
+      <div class="card"><div class="ch"><div class="ch-t">🎯 Próximos pasos recomendados</div></div><div class="cb">
+        <div style="font-size:13px;line-height:1.8;color:var(--ink2)">
+          ${pctScore>=80?`<p>✅ Tu modelo tiene bases sólidas. Pasos recomendados:</p><ol style="margin-top:8px;padding-left:18px;line-height:2"><li>Prepara un <strong>pitch deck</strong> con estos números para inversionistas ángel</li><li>Valida el precio y el CAC con una campaña piloto real de 30–60 días</li><li>Consigue cartas de intención de al menos 3 distribuidores o clientes ancla</li><li>Inicia el trámite de registro sanitario (COFEPRIS) — tiene 12–36 meses de plazo</li><li>Define la estructura de equity antes de buscar socios o inversión</li></ol>`:
+           pctScore>=60?`<p>⚠️ El proyecto tiene potencial pero necesita ajustes antes de buscar inversión:</p><ol style="margin-top:8px;padding-left:18px;line-height:2"><li>${mPct<0.4?"<strong>Prioridad 1: Mejora el margen</strong> — sube precio o reduce costos variables":"El margen es aceptable — mantén el foco en eficiencia"}</li><li>${!isFinite(pe)||pe>M.uprod*(M.conv/100)?"<strong>Prioridad 1: Alcanza el equilibrio</strong> — necesitas más volumen o menor estructura de costos":"El PE está dentro de tu capacidad — buen signo"}</li><li>${lcRatio<3?"<strong>Mejora el LTV/CAC</strong> — aumenta retención con programas de lealtad o reduce CAC cambiando canales":"LTV/CAC saludable — mantén los canales actuales"}</li><li>Valida hipótesis clave con un MVP de 90 días antes de escalar la inversión</li></ol>`:
+           `<p>❌ El modelo actual no es financieramente viable. Antes de invertir más tiempo o dinero:</p><ol style="margin-top:8px;padding-left:18px;line-height:2"><li><strong>Revisión fundamental de precios</strong> — ¿el mercado soporta un precio 30–50% mayor?</li><li><strong>Reestructura de costos fijos</strong> — ¿puedes eliminar o posponer costos hasta tener demanda validada?</li><li><strong>Valida la demanda primero</strong> — vende sin producir (pre-orders) antes de invertir en equipos</li><li>Considera modelos alternativos: maquila, franquicia, B2B, venta a granel</li><li>Busca retroalimentación de un mentor o incubadora (TecMilenio, INADEM, StartupStudio) antes de continuar</li></ol>`}
+        </div>
+      </div></div>
+    </div>
+  </div>`;
+}
+
+function _updateProgress(T,mPct,invTot){
+  let p=0;
+  if(T.capexTot>0)p+=15;if(T.matBase>0)p+=15;
+  if(T.nom>0||T.cif>0)p+=15;if(T.cacTot>0)p+=10;
+  if(M.precio>0&&M.uprod>0)p+=15;if(mPct>0)p+=10;
+  if(invTot>T.capexTot)p+=10;if(M.wacc>0)p+=10;
+  document.getElementById("pf").style.width=p+"%";
+  document.getElementById("pp").textContent=p+"%";
+  const gs=document.getElementById("gs");
+  if(gs){gs.className=`sp2 ${p>=80?"ok":p>=40?"wn":"er"}`;gs.innerHTML=`<span class="spd"></span>${p>=80?"Modelo completo":p>=40?"En progreso":"Iniciar datos"}`;}
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  renderCapex();renderDirect();renderSueldos();renderCIF();renderCAC();rc();
+});
+<\/script>
+</body>
+</html>
